@@ -23,7 +23,8 @@ namespace DiplPaswKeys.CLS
             }
         }
 
-        public static object Command(string query)
+        // parameters: sorgudaki @ile başlayan değerler. Kullanıcıdan gelen veri sorgu metnine eklenmez, buradan gönderilir (SQL injection önlemi).
+        public static object Command(string query, params SqlParameter[] parameters)
         {
             object obj = null;
             Baglanti(); // Bağlantıyı aç
@@ -31,6 +32,8 @@ namespace DiplPaswKeys.CLS
             {
                 com.Connection = con;
                 com.CommandText = query;
+                com.Parameters.Clear(); // com tüm çağrılarda ortak; önceki sorgunun parametreleri kalmasın
+                if (parameters != null) com.Parameters.AddRange(parameters);
 
                 // Eğer sorgu bir veri çekme işlemi değilse ExecuteNonQuery kullanın
                 if (query.TrimStart().StartsWith("INSERT") || query.TrimStart().StartsWith("UPDATE") || query.TrimStart().StartsWith("DELETE"))
@@ -49,11 +52,13 @@ namespace DiplPaswKeys.CLS
             return obj;
         }
 
-        public static DataTable Table(string query)
+        public static DataTable Table(string query, params SqlParameter[] parameters)
         {
             DataTable dt = new DataTable();
             com.Connection = con; // SqlCommand
             com.CommandText = query; // SqlCommand
+            com.Parameters.Clear(); // com tüm çağrılarda ortak; önceki sorgunun parametreleri kalmasın
+            if (parameters != null) com.Parameters.AddRange(parameters);
             da.SelectCommand = com; // // SqlCommand'ın bir select sorgusu olduğunu belirtiyoruz.
             da.Fill(dt);
             return dt;
