@@ -289,6 +289,10 @@ internal static class Testler
         int no = SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "kuzeyin" });
         int kuzeyAdet = SIFRELER.SIFRE_Listele().Rows.Count;
 
+        // Giriş şifresi hash'e çevrilmeden kasa açılmaz (02 betiği çalışmamış kurulum)
+        Bekle(Firlatir<CryptographicException>(() => Kasa.Ac("ayse", "aysePw"))
+            && Metin(baglanti, "SELECT kul_anahtar FROM KULLANICILAR WHERE kul_kod = N'ayse'") == null, "düz metin giriş şifresiyle kasa açılmıyor");
+        Bekle(Giris.Dene("ayse", "aysePw") == "Ayşe", "giriş şifreyi hash'e çeviriyor");
         Oturum("ayse", "aysePw");
         Bekle(SIFRELER.SIFRE_Listele().Rows.Count == 0, "başka kullanıcının kaydı görünmüyor");
         Bekle(SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_RECno = no, sif_site_adi = "ele" }) == 0, "başkasının kaydı güncellenemiyor");

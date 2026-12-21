@@ -101,9 +101,13 @@ namespace DiplPaswKeys.CLS
         private static void Oku(string kod, out string dbKod, out string kayit)
         {
             DataTable dt = SQLConnectionClass.Table(
-                "SELECT kul_kod, kul_anahtar FROM KULLANICILAR WHERE kul_kod = @kod",
+                "SELECT kul_kod, kul_pw, kul_anahtar FROM KULLANICILAR WHERE kul_kod = @kod",
                 new SqlParameter("@kod", kod));
             if (dt.Rows.Count != 1) throw new CryptographicException("Kullanıcı kaydı bulunamadı ya da birden çok.");
+            // Giriş şifresi düz metin duruyorsa veritabanını okuyan herkes kasayı da açabilirdi: şifreleme boşa giderdi.
+            if (!ParolaHash.HashMi(dt.Rows[0]["kul_pw"] as string))
+                throw new CryptographicException("Giriş şifresi veritabanında düz metin duruyor, hash'e çevrilemedi. "
+                    + "Önce SSMS'te sql\\02-kul_pw-genislet.sql betiğini çalıştırın.");
             dbKod = dt.Rows[0]["kul_kod"].ToString().TrimEnd();
             kayit = dt.Rows[0]["kul_anahtar"] as string; // NULL ise null
         }
