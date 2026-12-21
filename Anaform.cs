@@ -189,7 +189,7 @@ namespace DiplPaswKeys
 
         private void hakkımdaToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Kuzey Ata Kılıç 234212021 Bilgisayar Programcılıgı");
+            MessageBox.Show("Kuzey Ata Kılıç · Bilgisayar Programcılığı");
         }
 
         private void kolayErişimToolStripMenuItem_Click(object sender, EventArgs e)

@@ -19,10 +19,19 @@ internal static class Testler
     private static int Main()
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
+        HakkimdaTestleri();
         HashTestleri();
         GirisTestleri();
         Console.WriteLine(gecen + " geçti, " + kalan + " kaldı");
         return kalan == 0 ? 0 : 1;
+    }
+
+    // Hakkımda penceresinde kişisel numara durmasın
+    private static void HakkimdaTestleri()
+    {
+        string kaynak = System.IO.File.ReadAllText("Anaform.cs");
+        Bekle(!System.Text.RegularExpressions.Regex.IsMatch(kaynak, @"\d{9}"), "Hakkımda'da öğrenci numarası yok");
+        Bekle(kaynak.Contains("Kuzey Ata Kılıç · Bilgisayar Programcılığı"), "Hakkımda metni");
     }
 
     private static void HashTestleri()
