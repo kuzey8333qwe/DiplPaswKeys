@@ -46,7 +46,7 @@ namespace DiplPaswKeys
         {
             MYMODELS.SIFRELER.SIFRE sıf = new MYMODELS.SIFRELER.SIFRE()
             {
-                sif_RECno = Convert.ToInt32(txtKayitNo.Text),
+                sif_RECno = SeciliKayitNo(),
                 sif_kul_adi_mail = txtKullaniciAdiMail.Text,
                 sif_kul_sifre = txtSifre.Text,
                 sif_notlar = txtNotlar.Text,
@@ -59,9 +59,28 @@ namespace DiplPaswKeys
             Griddoldur();
         }
 
+        // Kutu boşsa (listenin en alttaki boş satırı seçiliyken) 0 döner: yani "seçili kayıt yok".
+        private int SeciliKayitNo()
+        {
+            int no;
+            return int.TryParse(txtKayitNo.Text, out no) ? no : 0;
+        }
+
         private void btnSil_Click(object sender, EventArgs e)
         {
-            MYMODELS.SIFRELER.SIFRE_Sil(Convert.ToInt32(txtKayitNo.Text));
+            int no = SeciliKayitNo();
+            if (no <= 0)
+            {
+                MessageBox.Show("Önce listeden silinecek kaydı seçin.");
+                return;
+            }
+
+            // Silme geri alınamaz: onay sorulur, varsayılan düğme "Hayır".
+            DialogResult onay = MessageBox.Show(no + " numaralı kayıt (" + txtSiteAdi.Text + ") silinsin mi?", "Sil",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+            if (onay != DialogResult.Yes) return;
+
+            MYMODELS.SIFRELER.SIFRE_Sil(no);
             temizle();
             Griddoldur();
         }
@@ -86,12 +105,12 @@ namespace DiplPaswKeys
         }
         void temizle()
         {
-            txtKayitNo.Text = "1";
-            txtKullaniciAdiMail.Text = "2";
-            txtSifre.Text = "5";
-            txtNotlar.Text = "3";
-            txtSiteAdi.Text = "7";
-            txtSiteUrl.Text = "";
+            txtKayitNo.Text = "0"; // 0 = yeni kayıt; hiçbir kayda dokunmaz
+            txtKullaniciAdiMail.Clear();
+            txtSifre.Clear();
+            txtNotlar.Clear();
+            txtSiteAdi.Clear();
+            txtSiteUrl.Clear();
         }
         private void btn_temizle_Click(object sender, EventArgs e)
         {
