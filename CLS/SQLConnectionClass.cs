@@ -26,32 +26,21 @@ namespace DiplPaswKeys.CLS
         // parameters: sorgudaki @ile başlayan değerler. Kullanıcıdan gelen veri sorgu metnine eklenmez, buradan gönderilir (SQL injection önlemi).
         public static object Command(string query, params SqlParameter[] parameters)
         {
-            object obj = null;
+            // SQL hatası burada yutulmaz: çağıran yakalar, böylece başarısız işlem "başarılı" görünmez.
             Baglanti(); // Bağlantıyı aç
-            try
-            {
-                com.Connection = con;
-                com.CommandText = query;
-                com.Parameters.Clear(); // com tüm çağrılarda ortak; önceki sorgunun parametreleri kalmasın
-                if (parameters != null) com.Parameters.AddRange(parameters);
+            com.Connection = con;
+            com.CommandText = query;
+            com.Parameters.Clear(); // com tüm çağrılarda ortak; önceki sorgunun parametreleri kalmasın
+            if (parameters != null) com.Parameters.AddRange(parameters);
 
-                // Eğer sorgu bir veri çekme işlemi değilse ExecuteNonQuery kullanın.
-                // "OUTPUT INSERTED" içeren INSERT değer döndürür: ExecuteNonQuery yeni kayıt numarasını değil satır sayısını (1) verirdi.
-                if (!query.Contains("OUTPUT INSERTED")
-                    && (query.TrimStart().StartsWith("INSERT") || query.TrimStart().StartsWith("UPDATE") || query.TrimStart().StartsWith("DELETE")))
-                {
-                    obj = com.ExecuteNonQuery(); // Bu komut, etkilenen satır sayısını döndürür
-                }
-                else
-                {
-                    obj = com.ExecuteScalar(); // Tek bir değer döndürmesi beklenen sorgular için
-                }
-            }
-            catch (SqlException ex)
+            // Eğer sorgu bir veri çekme işlemi değilse ExecuteNonQuery kullanın.
+            // "OUTPUT INSERTED" içeren INSERT değer döndürür: ExecuteNonQuery yeni kayıt numarasını değil satır sayısını (1) verirdi.
+            if (!query.Contains("OUTPUT INSERTED")
+                && (query.TrimStart().StartsWith("INSERT") || query.TrimStart().StartsWith("UPDATE") || query.TrimStart().StartsWith("DELETE")))
             {
-                Console.WriteLine("SQL Hatası: " + ex.Message); // Hata varsa konsola yazdır
+                return com.ExecuteNonQuery(); // Bu komut, etkilenen satır sayısını döndürür
             }
-            return obj;
+            return com.ExecuteScalar(); // Tek bir değer döndürmesi beklenen sorgular için
         }
 
         public static DataTable Table(string query, params SqlParameter[] parameters)

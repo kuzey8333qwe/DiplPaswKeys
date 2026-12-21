@@ -7,7 +7,7 @@ $csc = & $vswhere -latest -products * -find 'MSBuild\**\Bin\Roslyn\csc.exe' | Se
 if (-not $csc) { throw 'csc.exe bulunamadi' }
 
 $exe = Join-Path $env:TEMP 'DiplPaswKeys.Testler.exe'
-& $csc /nologo /utf8output /codepage:65001 "/out:$exe" CLS\ParolaHash.cs CLS\Giris.cs CLS\SQLConnectionClass.cs tests\Testler.cs
+& $csc /nologo /utf8output /codepage:65001 "/out:$exe" CLS\ParolaHash.cs CLS\Giris.cs CLS\SQLConnectionClass.cs MYMODELS\SIFRELER.cs tests\Testler.cs
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 & $exe

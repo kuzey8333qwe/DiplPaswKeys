@@ -4,7 +4,6 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace DiplPaswKeys.MYMODELS
 {
@@ -20,6 +19,8 @@ namespace DiplPaswKeys.MYMODELS
             public string sif_kul_sifre = "";
             public string sif_notlar = "";
         }
+        // Mesaj burada gösterilmez, sonucu ekran (Anaform) söyler.
+        // Kayıt numarasını döndürür; güncellenecek kayıt bulunamazsa 0. SQL hatası çağırana fırlar.
         public static int SIFRE_Kaydet(SIFRE sif)
         {
             // Kullanıcıdan gelen değerler sorgu metnine eklenmez; @parametre olarak gönderilir (SQL injection önlemi).
@@ -49,14 +50,12 @@ namespace DiplPaswKeys.MYMODELS
                     new SqlParameter("@kul_sifre", sif.sif_kul_sifre),
                     new SqlParameter("@notlar", sif.sif_notlar)));
 
-
-                MessageBox.Show("kayıt başarılı");
                 return recno;
 
             }
             else
             {
-                CLS.SQLConnectionClass.Command(""
+                int etkilenen = Convert.ToInt32(CLS.SQLConnectionClass.Command(""
                + "UPDATE [dbo].[SIFRELER] SET"
                + "       [sif_site_adi]         = @site_adi"
                + "       , [sif_site_url]       = @site_url"
@@ -70,20 +69,17 @@ namespace DiplPaswKeys.MYMODELS
                     new SqlParameter("@kul_adi_mail", sif.sif_kul_adi_mail),
                     new SqlParameter("@kul_sifre", sif.sif_kul_sifre),
                     new SqlParameter("@notlar", sif.sif_notlar),
-                    new SqlParameter("@recno", sif.sif_RECno));
-                MessageBox.Show("Güncelleme Başarılı");
-                return sif.sif_RECno;
+                    new SqlParameter("@recno", sif.sif_RECno)));
+                return etkilenen > 0 ? sif.sif_RECno : 0;
             }
         }
-        public static void SIFRE_Sil(int recno)
+        // Kayıt gerçekten silindiyse true.
+        public static bool SIFRE_Sil(int recno)
         {
-            CLS.SQLConnectionClass.Command(""
+            int etkilenen = Convert.ToInt32(CLS.SQLConnectionClass.Command(""
               + "DELETE FROM [dbo].[SIFRELER] WHERE sif_RECno = @recno",
-                new SqlParameter("@recno", recno));
-
-            MessageBox.Show("Silme Başarılı");
-
-
+                new SqlParameter("@recno", recno)));
+            return etkilenen > 0;
         }
     }
 }

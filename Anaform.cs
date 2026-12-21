@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using System.Data.SqlClient;
 using System.Drawing;
 using System.Windows.Forms;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
@@ -55,8 +56,32 @@ namespace DiplPaswKeys
 
 
             };
-            txtKayitNo.Text = MYMODELS.SIFRELER.SIFRE_Kaydet(sıf).ToString();
+            int no;
+            try
+            {
+                no = MYMODELS.SIFRELER.SIFRE_Kaydet(sıf);
+            }
+            catch (SqlException ex)
+            {
+                HataGoster("Kaydedilemedi", ex);
+                return; // alanlar olduğu gibi kalır, kullanıcı düzeltip tekrar deneyebilir
+            }
+
+            if (no == 0)
+            {
+                MessageBox.Show("Güncellenecek kayıt bulunamadı.");
+            }
+            else
+            {
+                MessageBox.Show(sıf.sif_RECno == 0 ? "Kayıt başarılı" : "Güncelleme başarılı");
+                txtKayitNo.Text = no.ToString();
+            }
             Griddoldur();
+        }
+
+        private static void HataGoster(string baslik, SqlException ex)
+        {
+            MessageBox.Show(baslik + ": " + ex.Message, "Veritabanı hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         // Kutu boşsa (listenin en alttaki boş satırı seçiliyken) 0 döner: yani "seçili kayıt yok".
@@ -80,7 +105,18 @@ namespace DiplPaswKeys
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
             if (onay != DialogResult.Yes) return;
 
-            MYMODELS.SIFRELER.SIFRE_Sil(no);
+            bool silindi;
+            try
+            {
+                silindi = MYMODELS.SIFRELER.SIFRE_Sil(no);
+            }
+            catch (SqlException ex)
+            {
+                HataGoster("Silinemedi", ex);
+                return;
+            }
+
+            MessageBox.Show(silindi ? "Silme başarılı" : "Silinecek kayıt bulunamadı.");
             temizle();
             Griddoldur();
         }

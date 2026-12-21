@@ -34,14 +34,21 @@ namespace DiplPaswKeys.CLS
         }
 
         // Sütun dar kalmışsa (bkz. sql/02-kul_pw-genislet.sql) UPDATE hata verir;
-        // Command hatayı yutar, eski şifre olduğu gibi kalır ve giriş yine çalışır.
+        // hata burada bilerek yakalanır: eski şifre olduğu gibi kalır ve giriş yine çalışır.
         private static void HashEYukselt(string kod, string eskiKayit, string parola)
         {
-            SQLConnectionClass.Command(
-                "UPDATE KULLANICILAR SET kul_pw = @yeni WHERE kul_kod = @kod AND kul_pw = @eski",
-                new SqlParameter("@yeni", ParolaHash.Olustur(parola)),
-                new SqlParameter("@kod", kod),
-                new SqlParameter("@eski", eskiKayit));
+            try
+            {
+                SQLConnectionClass.Command(
+                    "UPDATE KULLANICILAR SET kul_pw = @yeni WHERE kul_kod = @kod AND kul_pw = @eski",
+                    new SqlParameter("@yeni", ParolaHash.Olustur(parola)),
+                    new SqlParameter("@kod", kod),
+                    new SqlParameter("@eski", eskiKayit));
+            }
+            catch (SqlException ex)
+            {
+                Console.WriteLine("SQL Hatası: " + ex.Message);
+            }
         }
     }
 }

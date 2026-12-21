@@ -2,6 +2,7 @@ using System;
 using System.Data.SqlClient;
 using System.Reflection;
 using DiplPaswKeys.CLS;
+using DiplPaswKeys.MYMODELS;
 
 // Çalıştırmak için: powershell -ExecutionPolicy Bypass -File tests\calistir.ps1
 // Uçtan uca testler LocalDB'de geçici bir veritabanı açar ve sonunda siler.
@@ -108,13 +109,28 @@ internal static class Testler
 
     private static void KayitTestleri(string baglanti)
     {
-        Calistir(baglanti, "CREATE TABLE SIFRELER (sif_RECno INT IDENTITY(1,1), sif_site_adi NVARCHAR(50))");
-        Calistir(baglanti, "INSERT INTO SIFRELER VALUES (N'banka'), (N'eposta')");
+        Calistir(baglanti, "CREATE TABLE SIFRELER (sif_RECno INT IDENTITY(1,1), sif_site_adi NVARCHAR(10), sif_site_url NVARCHAR(100), "
+            + "sif_kul_adi_mail NVARCHAR(100), sif_kul_sifre NVARCHAR(100), sif_notlar NVARCHAR(200), sif_kayit_tarih DATETIME, sif_guncelleme_tarih DATETIME)");
 
-        object yeni = SQLConnectionClass.Command(
-            "INSERT INTO SIFRELER (sif_site_adi) OUTPUT INSERTED.sif_RECno VALUES (@a)",
-            new SqlParameter("@a", "okul"));
-        Bekle(Convert.ToInt32(yeni) == 3, "yeni kayıt kendi numarasını döndürüyor");
+        Bekle(SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "banka" }) == 1, "ilk kayıt 1 numara");
+        Bekle(SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "eposta" }) == 2, "yeni kayıt kendi numarasını döndürüyor");
+
+        Bekle(SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_RECno = 2, sif_site_adi = "okul" }) == 2, "güncelleme");
+        Bekle(SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_RECno = 99, sif_site_adi = "yok" }) == 0, "olmayan kayıt güncellenmiş sayılmıyor");
+
+        // Sütuna sığmayan değer: hata yutulmamalı
+        bool hata = false;
+        try { SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "cok uzun bir site adi" }); }
+        catch (SqlException) { hata = true; }
+        Bekle(hata, "başarısız ekleme hata fırlatıyor");
+
+        hata = false;
+        try { SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_RECno = 1, sif_site_adi = "cok uzun bir site adi" }); }
+        catch (SqlException) { hata = true; }
+        Bekle(hata, "başarısız güncelleme hata fırlatıyor");
+
+        Bekle(!SIFRELER.SIFRE_Sil(99), "olmayan kayıt silinmiş sayılmıyor");
+        Bekle(SIFRELER.SIFRE_Sil(2), "silme");
     }
 
     private static void Calistir(string baglanti, string sorgu)
