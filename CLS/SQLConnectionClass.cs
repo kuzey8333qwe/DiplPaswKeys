@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
@@ -9,13 +10,25 @@ namespace DiplPaswKeys.CLS
 {
     public class SQLConnectionClass
     {
-        private static string SQLConnectionString = @"Server = DESKTOP-NARD8PQ\SQLEXPRESS; Database = Dipp_pass_keys; Trusted_Connection = True;";
+        // Bağlantı dizesi App.config'dedir (connectionStrings, ad: DiplPaswKeys); ilk bağlantıda okunur.
+        private const string AyarAdi = "DiplPaswKeys";
+        private static string SQLConnectionString;
         private static SqlConnection con = new SqlConnection();
         private static SqlDataAdapter da = new SqlDataAdapter();
         private static SqlCommand com = new SqlCommand();
         
+        internal static string AyardanOku(ConnectionStringSettingsCollection ayarlar)
+        {
+            ConnectionStringSettings ayar = ayarlar[AyarAdi];
+            if (ayar == null || string.IsNullOrWhiteSpace(ayar.ConnectionString))
+                throw new ConfigurationErrorsException("Veritabanı bağlantı ayarı yok: programın yanındaki DiplPaswKeys.exe.config "
+                    + "(projede App.config) dosyasının connectionStrings bölümüne \"" + AyarAdi + "\" adlı bağlantıyı ekleyin.");
+            return ayar.ConnectionString;
+        }
+
         public static void Baglanti()
         {
+            if (SQLConnectionString == null) SQLConnectionString = AyardanOku(ConfigurationManager.ConnectionStrings);
             con = new SqlConnection(SQLConnectionString);
             if (con.State == System.Data.ConnectionState.Closed)
             {

@@ -1,4 +1,5 @@
 using System;
+using System.Configuration;
 using System.Data.SqlClient;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -27,6 +28,7 @@ internal static class Testler
         Giris.Saat = () => saat;
         HakkimdaTestleri();
         MarkaTestleri();
+        AyarTestleri();
         HashTestleri();
         GirisTestleri();
         SahipAtamaTestleri();
@@ -49,6 +51,23 @@ internal static class Testler
         Bekle(sirket != null && sirket.Company == Myglobals.Marka, "derleme bilgisindeki şirket adı");
         foreach (string dosya in new[] { "Anaform.cs", "Login.cs" })
             Bekle(!System.IO.File.ReadAllText(dosya).Contains("EMRE"), "eski ad kalmadı: " + dosya);
+    }
+
+    // Testler gerçek veritabanına bağlanmaz: App.config yalnız okunur.
+    private static void AyarTestleri()
+    {
+        var harita = new ExeConfigurationFileMap { ExeConfigFilename = System.IO.Path.GetFullPath("App.config") };
+        var ayarlar = ConfigurationManager.OpenMappedExeConfiguration(harita, ConfigurationUserLevel.None)
+            .ConnectionStrings.ConnectionStrings;
+        Bekle(SQLConnectionClass.AyardanOku(ayarlar) == @"Server=.\SQLEXPRESS;Database=Dipp_pass_keys;Trusted_Connection=True;",
+            "App.config'deki bağlantı dizesi");
+
+        // Test programının config dosyası yok: eksik ayar anlaşılır hata vermeli
+        string mesaj = "";
+        try { SQLConnectionClass.Baglanti(); }
+        catch (ConfigurationErrorsException ex) { mesaj = ex.Message; }
+        Bekle(mesaj.Contains("connectionStrings") && mesaj.Contains("DiplPaswKeys"), "eksik ayarda anlaşılır hata");
+        Bekle(!System.IO.File.ReadAllText(@"CLS\SQLConnectionClass.cs").Contains("Trusted_Connection"), "bağlantı dizesi kodda değil");
     }
 
     private static void HashTestleri()
@@ -91,7 +110,7 @@ internal static class Testler
         try
         {
             string baglanti = sunucu + "Database=" + db + ";Pooling=False;";
-            // Uygulamanın bağlantı dizesi henüz koda gömülü (5. adımda App.config'e taşınacak)
+            // App.config yerine geçici veritabanı: gerçek veritabanına bağlanılmaz
             typeof(SQLConnectionClass)
                 .GetField("SQLConnectionString", BindingFlags.NonPublic | BindingFlags.Static)
                 .SetValue(null, baglanti);

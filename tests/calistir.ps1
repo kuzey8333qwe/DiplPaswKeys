@@ -22,7 +22,7 @@ $dosyalar = 'CLS\ParolaHash.cs', 'CLS\Giris.cs', 'CLS\Kasa.cs', 'CLS\SQLConnecti
     'Anaform.cs', 'Anaform.Designer.cs', 'Login.cs', 'Login.Designer.cs', 'Properties\AssemblyInfo.cs', 'tests\Testler.cs'
 
 $exe = Join-Path $env:TEMP 'DiplPaswKeys.Testler.exe'
-& $csc /nologo /utf8output /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$exe" $kaynaklar $dosyalar
+& $csc /nologo /utf8output /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Configuration.dll "/out:$exe" $kaynaklar $dosyalar
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 & $exe
