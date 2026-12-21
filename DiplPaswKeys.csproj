@@ -46,7 +46,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CLS\Giris.cs" />
     <Compile Include="CLS\Myglobals.cs" />
+    <Compile Include="CLS\ParolaHash.cs" />
     <Compile Include="CLS\SQLConnectionClass.cs" />
     <Compile Include="Anaform.cs">
       <SubType>Form</SubType>
