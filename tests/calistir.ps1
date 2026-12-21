@@ -6,8 +6,23 @@ $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.e
 $csc = & $vswhere -latest -products * -find 'MSBuild\**\Bin\Roslyn\csc.exe' | Select-Object -First 1
 if (-not $csc) { throw 'csc.exe bulunamadi' }
 
+# Formlar da test edildigi icin .resx dosyalari .resources'a cevrilir
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+$kaynaklar = foreach ($form in 'Anaform', 'Login') {
+    $hedef = Join-Path $env:TEMP "DiplPaswKeys.$form.resources"
+    $okuyucu = New-Object System.Resources.ResXResourceReader((Resolve-Path "$form.resx").Path)
+    $yazici = New-Object System.Resources.ResourceWriter($hedef)
+    foreach ($oge in $okuyucu) { $yazici.AddResource($oge.Key, $oge.Value) }
+    $yazici.Close()
+    $okuyucu.Close()
+    "/resource:$hedef,DiplPaswKeys.$form.resources"
+}
+
+$dosyalar = 'CLS\ParolaHash.cs', 'CLS\Giris.cs', 'CLS\SQLConnectionClass.cs', 'CLS\Myglobals.cs', 'MYMODELS\SIFRELER.cs',
+    'Anaform.cs', 'Anaform.Designer.cs', 'Login.cs', 'Login.Designer.cs', 'tests\Testler.cs'
+
 $exe = Join-Path $env:TEMP 'DiplPaswKeys.Testler.exe'
-& $csc /nologo /utf8output /codepage:65001 "/out:$exe" CLS\ParolaHash.cs CLS\Giris.cs CLS\SQLConnectionClass.cs MYMODELS\SIFRELER.cs tests\Testler.cs
+& $csc /nologo /utf8output /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$exe" $kaynaklar $dosyalar
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 & $exe

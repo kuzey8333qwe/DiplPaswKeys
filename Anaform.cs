@@ -9,10 +9,41 @@ namespace DiplPaswKeys
 {
     public partial class Anaform : Form
     {
+        private readonly CheckBox chkSifreGoster = new CheckBox();
+
         public Anaform()
         {
             InitializeComponent();
+            GizlilikAyarla();
         }
+
+        // Tasarım dosyasına dokunmadan: şifre gizli gelir, "Göster" kutusu koddan eklenir.
+        private void GizlilikAyarla()
+        {
+            txtSifre.UseSystemPasswordChar = true;
+
+            chkSifreGoster.Name = "chkSifreGoster";
+            chkSifreGoster.Text = "Göster";
+            chkSifreGoster.AutoSize = true;
+            chkSifreGoster.TabIndex = txtSifre.TabIndex;
+            chkSifreGoster.CheckedChanged += (s, e) => txtSifre.UseSystemPasswordChar = !chkSifreGoster.Checked;
+            txtSifre.Parent.Controls.Add(chkSifreGoster);
+            // Tasarım farklı ölçeklerde olabilir: konum txtSifre'ye göre hesaplanır (sağına, dikeyde ortalı).
+            chkSifreGoster.Location = new Point(txtSifre.Right + 6,
+                txtSifre.Top + (txtSifre.Height - chkSifreGoster.PreferredSize.Height) / 2);
+
+            // Liste yalnız okunur; şifre sütunu görünmez.
+            dataGridView1.ReadOnly = true;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.AllowUserToDeleteRows = false;
+            dataGridView1.DataBindingComplete += (s, e) => SutunGizle("sif_kul_sifre");
+        }
+
+        private void SutunGizle(string ad)
+        {
+            if (dataGridView1.Columns.Contains(ad)) dataGridView1.Columns[ad].Visible = false;
+        }
+
         private void Anaform_Load(object sender, EventArgs e)
         {
             txtKayitNo.Text = "0";
@@ -84,7 +115,7 @@ namespace DiplPaswKeys
             MessageBox.Show(baslik + ": " + ex.Message, "Veritabanı hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
-        // Kutu boşsa (listenin en alttaki boş satırı seçiliyken) 0 döner: yani "seçili kayıt yok".
+        // Kutu boşsa ya da sayı değilse 0 döner: yani "seçili kayıt yok".
         private int SeciliKayitNo()
         {
             int no;
@@ -130,6 +161,7 @@ namespace DiplPaswKeys
         {
             if (e.RowIndex >= 0)
             {
+                chkSifreGoster.Checked = false; // başka kayıt seçilince şifre yine gizlenir
                 DataGridViewRow row = this.dataGridView1.Rows[e.RowIndex];
                 txtKayitNo.Text = row.Cells["sif_RECno"].Value.ToString();
                 txtKullaniciAdiMail.Text = row.Cells["sif_kul_adi_mail"].Value.ToString();
@@ -141,6 +173,7 @@ namespace DiplPaswKeys
         }
         void temizle()
         {
+            chkSifreGoster.Checked = false;
             txtKayitNo.Text = "0"; // 0 = yeni kayıt; hiçbir kayda dokunmaz
             txtKullaniciAdiMail.Clear();
             txtSifre.Clear();

@@ -1,6 +1,8 @@
 using System;
 using System.Data.SqlClient;
 using System.Reflection;
+using System.Windows.Forms;
+using DiplPaswKeys;
 using DiplPaswKeys.CLS;
 using DiplPaswKeys.MYMODELS;
 
@@ -16,6 +18,7 @@ internal static class Testler
         else { kalan++; Console.WriteLine("KALDI: " + ad); }
     }
 
+    [STAThread]
     private static int Main()
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -108,6 +111,7 @@ internal static class Testler
             Bekle(Giris.Dene("bos", "") == null, "boş şifreli kayıtla girilemiyor");
 
             KayitTestleri(baglanti);
+            GizlilikTestleri();
         }
         finally
         {
@@ -140,6 +144,71 @@ internal static class Testler
 
         Bekle(!SIFRELER.SIFRE_Sil(99), "olmayan kayıt silinmiş sayılmıyor");
         Bekle(SIFRELER.SIFRE_Sil(2), "silme");
+    }
+
+    private static T Alan<T>(object nesne, string ad)
+    {
+        return (T)nesne.GetType().GetField(ad, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(nesne);
+    }
+
+    private static void Cagir(object nesne, string ad, params object[] parametreler)
+    {
+        nesne.GetType().GetMethod(ad, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(nesne, parametreler);
+    }
+
+    // Form ekran dışında açılır. Kapatılmaz (FormClosing uygulamayı sonlandırır), yalnız Dispose edilir.
+    private static Anaform AnaformAc()
+    {
+        var form = new Anaform { StartPosition = FormStartPosition.Manual, Location = new System.Drawing.Point(-32000, -32000), ShowInTaskbar = false };
+        form.Show();
+        Application.DoEvents();
+        return form;
+    }
+
+    private static void SatiraTikla(Anaform form, int satir)
+    {
+        Cagir(form, "dataGridView1_CellClick", null, new DataGridViewCellEventArgs(0, satir));
+    }
+
+    private static void GizlilikTestleri()
+    {
+        using (var login = new Login())
+            Bekle(Alan<TextBox>(login, "txt_şifre").UseSystemPasswordChar, "giriş şifresi gizli");
+
+        SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "ikinci", sif_kul_sifre = "abc" });
+        using (Anaform form = AnaformAc())
+        {
+            var kutu = Alan<TextBox>(form, "txtSifre");
+            var goster = Alan<CheckBox>(form, "chkSifreGoster");
+            var liste = Alan<DataGridView>(form, "dataGridView1");
+
+            Bekle(kutu.UseSystemPasswordChar, "kayıt şifresi gizli");
+            Bekle(goster.Parent == kutu.Parent && goster.Left >= kutu.Right, "Göster kutusu şifrenin yanında");
+            Bekle(goster.Right <= goster.Parent.ClientSize.Width, "Göster kutusu sığıyor");
+            bool cakisma = false;
+            foreach (Control diger in goster.Parent.Controls)
+                if (diger != goster && diger.Bounds.IntersectsWith(goster.Bounds)) cakisma = true;
+            Bekle(!cakisma, "Göster kutusu başka denetimle çakışmıyor");
+
+            goster.Checked = true;
+            Bekle(!kutu.UseSystemPasswordChar, "Göster açınca şifre görünüyor");
+            SatiraTikla(form, 1);
+            Bekle(!goster.Checked && kutu.UseSystemPasswordChar && kutu.Text == "abc", "başka kayıt seçilince Göster kapanıyor");
+            goster.Checked = true;
+            Cagir(form, "temizle");
+            Bekle(!goster.Checked && kutu.UseSystemPasswordChar, "temizleyince Göster kapanıyor");
+
+            Bekle(liste.Columns.Contains("sif_kul_sifre") && !liste.Columns["sif_kul_sifre"].Visible, "listede şifre sütunu gizli");
+            Bekle(liste.ReadOnly && !liste.AllowUserToAddRows && !liste.AllowUserToDeleteRows, "liste yalnız okunur");
+
+            string resim = Environment.GetEnvironmentVariable("DIPL_EKRAN"); // istenirse ekran görüntüsü
+            if (!string.IsNullOrEmpty(resim))
+                using (var bmp = new System.Drawing.Bitmap(form.Width, form.Height))
+                {
+                    form.DrawToBitmap(bmp, new System.Drawing.Rectangle(0, 0, form.Width, form.Height));
+                    bmp.Save(resim);
+                }
+        }
     }
 
     private static void Calistir(string baglanti, string sorgu)

@@ -69,6 +69,7 @@
             this.txt_şifre.Name = "txt_şifre";
             this.txt_şifre.Size = new System.Drawing.Size(124, 30);
             this.txt_şifre.TabIndex = 3;
+            this.txt_şifre.UseSystemPasswordChar = true;
             // 
             // label2
             // 
