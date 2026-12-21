@@ -1,0 +1,4 @@
+# Derleme ve Visual Studio ciktilari
+bin/
+obj/
+.vs/
