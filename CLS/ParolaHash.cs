@@ -65,7 +65,7 @@ namespace DiplPaswKeys.CLS
         }
 
         // İlk farklı baytta durmaz; karşılaştırma süresinden hash tahmin edilemesin.
-        private static bool SabitZamanliEsit(byte[] a, byte[] b)
+        internal static bool SabitZamanliEsit(byte[] a, byte[] b)
         {
             int fark = a.Length ^ b.Length;
             for (int i = 0; i < a.Length && i < b.Length; i++)

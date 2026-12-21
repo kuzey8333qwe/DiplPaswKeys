@@ -15,4 +15,6 @@ Bu uygulamayı 2024'te, Bilgisayar Programcılığı okurken yazdım. Hedefim ba
 
 Bunları tek tek düzelttik, test ekledik ve ekranda denedik. En çok şunu öğrendim: bir şeyin çalışıyor görünmesi, doğru çalıştığı anlamına gelmiyor. Testler geçerken bile hata oradaydı, çünkü hiçbiri o yolu denemiyordu.
 
-Sırada saklanan şifreleri AES ile şifrelemek var. **O bitene kadar bu uygulamaya gerçek şifre koymayın.**
+Sıradaki iş saklanan şifreleri şifrelemekti, o da yapıldı: kayıtlardaki şifre ve notlar artık veritabanında AES ile şifreli duruyor. Anahtar giriş şifrenize bağlı. **Giriş şifrenizi unutursanız (ya da SQL'den değiştirirseniz) kayıtlarınız geri getirilemez.** Site adı, adresi ve kullanıcı adı şifrelenmiyor. Sahibi belli olmayan eski kayıtlar ile henüz yeni sürümle giriş yapmamış kullanıcıların kayıtları da düz metin kalır. Bu uygulama bağımsız bir güvenlik denetiminden geçmedi.
+
+Eski bir veritabanıyla kullanacaksanız önce **yedek alın**, sonra SSMS'te sırayla `sql/02-kul_pw-genislet.sql` ve `sql/03-kayit-sahibi-ve-sifreleme.sql` betiklerini çalıştırın. Eski yedeklerde (ve veritabanının günlük dosyasında) şifreler düz metin kalmış olabilir; onları da koruyun ya da silin.

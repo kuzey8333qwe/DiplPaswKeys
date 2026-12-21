@@ -1,6 +1,7 @@
 using System;
 using System.Data.SqlClient;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Windows.Forms;
 using DiplPaswKeys;
 using DiplPaswKeys.CLS;
@@ -124,6 +125,8 @@ internal static class Testler
             KayitTestleri(baglanti);
             GizlilikTestleri();
             SahiplikTestleri(baglanti);
+            KasaTestleri(baglanti);
+            OturumTestleri(baglanti);
         }
         finally
         {
@@ -139,7 +142,7 @@ internal static class Testler
         Calistir(baglanti, Betik03());
         Calistir(baglanti, Betik03());
         Bekle(true, "03 betiği iki kez çalışıyor");
-        Myglobals.Aktif_kullanici_kodu = "kuzey"; // oturum
+        Oturum("kuzey", "eskiSifre");
 
         Bekle(SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "banka" }) == 1, "ilk kayıt 1 numara");
         Bekle(SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "eposta" }) == 2, "yeni kayıt kendi numarasını döndürüyor");
@@ -216,6 +219,8 @@ internal static class Testler
 
             Bekle(liste.Columns.Contains("sif_kul_sifre") && !liste.Columns["sif_kul_sifre"].Visible, "listede şifre sütunu gizli");
             Bekle(liste.Columns.Contains("sif_kul_kod") && !liste.Columns["sif_kul_kod"].Visible, "listede sahip sütunu gizli");
+            Bekle(liste.Columns.Contains("sif_notlar") && !liste.Columns["sif_notlar"].Visible, "listede not sütunu gizli");
+            Bekle(((string)liste.Rows[1].Cells["sif_kul_sifre"].Value).StartsWith("AES1$"), "liste şifreli metni taşıyor");
             Bekle(liste.ReadOnly && !liste.AllowUserToAddRows && !liste.AllowUserToDeleteRows, "liste yalnız okunur");
 
             string resim = Environment.GetEnvironmentVariable("DIPL_EKRAN"); // istenirse ekran görüntüsü
@@ -257,18 +262,18 @@ internal static class Testler
         Bekle(Giris.Dene("ayse", "aysePw") == null, "aynı koddan iki satır varsa giriş yok");
         Calistir(baglanti, "DELETE FROM KULLANICILAR WHERE kul_ad = N'İkinci'");
 
-        Myglobals.Aktif_kullanici_kodu = "kuzey";
+        Oturum("kuzey", "eskiSifre");
         int no = SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "kuzeyin" });
         int kuzeyAdet = SIFRELER.SIFRE_Listele().Rows.Count;
 
-        Myglobals.Aktif_kullanici_kodu = "ayse";
+        Oturum("ayse", "aysePw");
         Bekle(SIFRELER.SIFRE_Listele().Rows.Count == 0, "başka kullanıcının kaydı görünmüyor");
         Bekle(SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_RECno = no, sif_site_adi = "ele" }) == 0, "başkasının kaydı güncellenemiyor");
         Bekle(!SIFRELER.SIFRE_Sil(no), "başkasının kaydı silinemiyor");
         SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "aysenin" });
         Bekle(SIFRELER.SIFRE_Listele().Rows.Count == 1, "kendi kaydını görüyor");
 
-        Myglobals.Aktif_kullanici_kodu = "kuzey";
+        Oturum("kuzey", "eskiSifre");
         Bekle(SIFRELER.SIFRE_Listele().Rows.Count == kuzeyAdet, "diğerinin kaydı listeye karışmıyor");
         Bekle((string)Deger(baglanti, "SELECT sif_site_adi FROM SIFRELER WHERE sif_RECno = " + no) == "kuzeyin", "kayıt değişmemiş");
 
@@ -278,6 +283,174 @@ internal static class Testler
         catch (InvalidOperationException) { hata = true; }
         Bekle(hata, "oturumsuz erişim yok");
         Myglobals.Aktif_kullanici_kodu = "kuzey";
+    }
+
+    private static void Oturum(string kod, string parola)
+    {
+        Kasa.Ac(kod, parola);
+        Myglobals.Aktif_kullanici_kodu = Kasa.Sahip;
+    }
+
+    private static bool Firlatir<T>(Action is_) where T : Exception
+    {
+        try { is_(); }
+        catch (T) { return true; }
+        return false;
+    }
+
+    private static string Metin(string baglanti, string sorgu)
+    {
+        return Deger(baglanti, sorgu) as string;
+    }
+
+    private static void KasaTestleri(string baglanti)
+    {
+        Oturum("kuzey", "eskiSifre");
+        const string gizli = "Çok Gizli-Parola_42 ", not = "pin: 9876\r\nğüşİ";
+        int no = SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "kasa", sif_kul_sifre = gizli, sif_notlar = not });
+        string s = "FROM SIFRELER WHERE sif_RECno = " + no;
+        string sifreli = Metin(baglanti, "SELECT sif_kul_sifre " + s), sifreliNot = Metin(baglanti, "SELECT sif_notlar " + s);
+        Bekle(sifreli.StartsWith("AES1$") && sifreliNot.StartsWith("AES1$") && !sifreli.Contains("Gizli") && !sifreliNot.Contains("9876"),
+            "yeni kayıt şifreli yazılıyor");
+        Bekle(Kasa.Coz(Kasa.SifreAlani, sifreli) == gizli && Kasa.Coz(Kasa.NotAlani, sifreliNot) == not, "şifreli kayıt çözülüyor");
+        Bekle(Kasa.Sifrele(Kasa.SifreAlani, gizli) != sifreli, "her şifrelemede yeni IV");
+
+        SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_RECno = no, sif_site_adi = "kasa", sif_kul_sifre = "yeniGizli", sif_notlar = not });
+        sifreli = Metin(baglanti, "SELECT sif_kul_sifre " + s);
+        Bekle(sifreli.StartsWith("AES1$") && Kasa.Coz(Kasa.SifreAlani, sifreli) == "yeniGizli", "güncelleme şifreli yazılıyor");
+
+        // Her baytı tek tek değiştir (IV, şifreli metin, MAC): hiçbiri kabul edilmemeli
+        byte[] paket = Convert.FromBase64String(sifreli.Substring(5));
+        int kabul = 0;
+        for (int i = 0; i < paket.Length; i++)
+        {
+            byte[] bozuk = (byte[])paket.Clone();
+            bozuk[i] ^= 1;
+            if (!Firlatir<CryptographicException>(() => Kasa.Coz(Kasa.SifreAlani, "AES1$" + Convert.ToBase64String(bozuk)))) kabul++;
+        }
+        Bekle(kabul == 0, "tek bayt değişince reddediliyor");
+        foreach (string bozuk in new[] { "düz metin", "AES1$", "AES1$!!", sifreli.Substring(0, sifreli.Length - 8) })
+            Bekle(Firlatir<CryptographicException>(() => Kasa.Coz(Kasa.SifreAlani, bozuk)), "bozuk veri reddediliyor: " + bozuk);
+        Bekle(Firlatir<CryptographicException>(() => Kasa.Coz(Kasa.NotAlani, sifreli)), "başka alanın metni kabul edilmiyor");
+
+        // Aynı anahtar, farklı kullanıcı kodu: MAC tutmamalı
+        PropertyInfo sahip = typeof(Kasa).GetProperty("Sahip");
+        sahip.SetValue(null, "ayse");
+        Bekle(Firlatir<CryptographicException>(() => Kasa.Coz(Kasa.SifreAlani, sifreli)), "bağlam kullanıcı koduna bağlı");
+
+        Oturum("ayse", "aysePw");
+        Bekle(Firlatir<CryptographicException>(() => Kasa.Coz(Kasa.SifreAlani, sifreli)), "başka kullanıcının metni kabul edilmiyor");
+
+        Kasa.Kapat();
+        Bekle(Firlatir<InvalidOperationException>(() => Kasa.Sifrele(Kasa.SifreAlani, "x")), "kasa kapalıyken şifreleme yok");
+        Bekle(Firlatir<InvalidOperationException>(() => Kasa.Coz(Kasa.SifreAlani, sifreli)), "kasa kapalıyken çözme yok");
+        Bekle(Firlatir<InvalidOperationException>(() => SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "x" })), "kasa kapalıyken kayıt yok");
+
+        // Anahtar
+        const string anahtarSorgu = "SELECT kul_anahtar FROM KULLANICILAR WHERE kul_kod = N'kuzey'";
+        string anahtar = Metin(baglanti, anahtarSorgu);
+        Bekle(anahtar.StartsWith("KASA1$600000$") && anahtar.Length <= 400, "anahtar sarılı saklanıyor");
+        Bekle(anahtar.Split('$')[2] != Sifre(baglanti).Split('$')[2], "anahtar tuzu hash tuzundan ayrı");
+        Bekle(Firlatir<CryptographicException>(() => Kasa.Ac("kuzey", "yanlis")), "yanlış parolayla kasa açılmıyor");
+        Bekle(Kasa.Sahip == null, "başarısız açılışta kasa kapalı");
+        Bekle(Metin(baglanti, anahtarSorgu) == anahtar, "yanlış parola anahtarı değiştirmiyor");
+        Kasa.Ac("KUZEY  ", "eskiSifre   ");
+        Bekle(Kasa.Sahip == "kuzey" && Kasa.Coz(Kasa.SifreAlani, sifreli) == "yeniGizli", "harf/boşluk farkı kasayı etkilemiyor");
+
+        foreach (string kotu in new[] { "", "bozuk", "KASA1$1$" + anahtar.Split('$')[2] + "$" + anahtar.Split('$')[3],
+            "KASA1$2000000000$" + anahtar.Split('$')[2] + "$" + anahtar.Split('$')[3] })
+        {
+            Calistir(baglanti, "UPDATE KULLANICILAR SET kul_anahtar = N'" + kotu + "' WHERE kul_kod = N'kuzey'");
+            Bekle(Firlatir<CryptographicException>(() => Kasa.Ac("kuzey", "eskiSifre")) && Metin(baglanti, anahtarSorgu) == kotu,
+                "çözülemeyen anahtarın üstüne yazılmıyor: " + kotu);
+        }
+        Calistir(baglanti, "UPDATE KULLANICILAR SET kul_anahtar = N'" + anahtar + "' WHERE kul_kod = N'kuzey'");
+
+        string ayseAnahtar = Metin(baglanti, "SELECT kul_anahtar FROM KULLANICILAR WHERE kul_kod = N'ayse'");
+        Calistir(baglanti, "UPDATE KULLANICILAR SET kul_anahtar = N'" + anahtar + "' WHERE kul_kod = N'ayse'");
+        Bekle(Firlatir<CryptographicException>(() => Kasa.Ac("ayse", "eskiSifre")), "başkasının anahtarı kopyalanınca açılmıyor");
+        Calistir(baglanti, "UPDATE KULLANICILAR SET kul_anahtar = N'" + ayseAnahtar + "' WHERE kul_kod = N'ayse'");
+
+        // Eski düz metin kayıtlar açılışta şifrelenir; başkasınınkine ve sahipsize dokunulmaz
+        Calistir(baglanti, "INSERT INTO SIFRELER (sif_site_adi, sif_kul_sifre, sif_notlar, sif_kul_kod) VALUES "
+            + "(N'eski1', N'duzSifre ', N'düz not', N'kuzey'), (N'eski2', N'', NULL, N'kuzey'), "
+            + "(N'eski3', N'ayseDuz', N'x', N'ayse'), (N'eski4', N'sahipsizDuz', N'y', NULL)");
+        Oturum("kuzey", "eskiSifre");
+        string e1 = Metin(baglanti, "SELECT sif_kul_sifre FROM SIFRELER WHERE sif_site_adi = N'eski1'");
+        string n1 = Metin(baglanti, "SELECT sif_notlar FROM SIFRELER WHERE sif_site_adi = N'eski1'");
+        Bekle(e1.StartsWith("AES1$") && n1.StartsWith("AES1$"), "eski düz metin kayıt açılışta şifreleniyor");
+        Bekle(Kasa.Coz(Kasa.SifreAlani, e1) == "duzSifre " && Kasa.Coz(Kasa.NotAlani, n1) == "düz not", "eski kayıt aynen çözülüyor");
+        Bekle((int)Deger(baglanti, "SELECT COUNT(*) FROM SIFRELER WHERE sif_site_adi = N'eski2' AND DATALENGTH(sif_kul_sifre) = 0 AND sif_notlar IS NULL") == 1,
+            "boş ve NULL alanlar olduğu gibi");
+        Bekle((int)Deger(baglanti, "SELECT COUNT(*) FROM SIFRELER WHERE sif_kul_sifre IN (N'ayseDuz', N'sahipsizDuz')") == 2,
+            "başkasının ve sahipsiz kayda dokunulmuyor");
+        Oturum("kuzey", "eskiSifre");
+        Bekle(Metin(baglanti, "SELECT sif_kul_sifre FROM SIFRELER WHERE sif_site_adi = N'eski1'") == e1, "ikinci açılışta yeniden şifrelenmiyor");
+
+        Oturum("ayse", "aysePw");
+        Oturum("kuzey", "eskiSifre");
+        Bekle((int)Deger(baglanti, "SELECT COUNT(*) FROM SIFRELER WHERE sif_kul_kod IS NOT NULL AND "
+            + "((ISNULL(sif_kul_sifre, N'') <> N'' AND sif_kul_sifre NOT LIKE N'AES1$%') OR (ISNULL(sif_notlar, N'') <> N'' AND sif_notlar NOT LIKE N'AES1$%'))") == 0,
+            "veritabanında sahipli düz metin yok");
+
+        // Ekranda bozuk kayıt: alanlar boş, Kaydet kapalı, uygulama çökmüyor
+        Calistir(baglanti, "UPDATE SIFRELER SET sif_notlar = N'AES1$AAAA' WHERE sif_RECno = " + no);
+        using (Anaform form = AnaformAc())
+        {
+            string uyari = null;
+            form.GetType().GetField("Uyar", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(form, (Action<string>)(m => uyari = m));
+            var liste = Alan<DataGridView>(form, "dataGridView1");
+            int saglam = -1, bozuk = -1;
+            for (int i = 0; i < liste.Rows.Count; i++)
+            {
+                if ((int)liste.Rows[i].Cells["sif_RECno"].Value == no) bozuk = i;
+                else if ((string)liste.Rows[i].Cells["sif_site_adi"].Value == "eski1") saglam = i;
+            }
+            SatiraTikla(form, saglam);
+            Bekle(Alan<TextBox>(form, "txtSifre").Text == "duzSifre " && Alan<TextBox>(form, "txtNotlar").Text == "düz not", "tıklanan kayıt çözülüyor");
+            SatiraTikla(form, bozuk);
+            Bekle(uyari != null && uyari.Contains("çözülemedi"), "bozuk kayıtta mesaj");
+            Bekle(Alan<TextBox>(form, "txtSifre").Text == "" && Alan<TextBox>(form, "txtNotlar").Text == "" && Alan<TextBox>(form, "txtSiteAdi").Text == "",
+                "bozuk kayıtta alanlar boş");
+            Bekle(!Alan<Button>(form, "btnKaydet").Enabled, "bozuk kaydın üstüne kaydedilemiyor");
+            SatiraTikla(form, saglam);
+            Bekle(Alan<Button>(form, "btnKaydet").Enabled, "sağlam kayıtta Kaydet açılıyor");
+        }
+    }
+
+    // Login akışı: doğrula, kasayı aç, oturumu kur
+    private static void OturumTestleri(string baglanti)
+    {
+        Kasa.Kapat();
+        Myglobals.Aktif_kullanici_kodu = null;
+        MethodInfo ac = typeof(Login).GetMethod("OturumAc", BindingFlags.NonPublic | BindingFlags.Static);
+        object[] p = { "KUZEY", "eskiSifre", null };
+        var sure = System.Diagnostics.Stopwatch.StartNew();
+        bool girildi = (bool)ac.Invoke(null, p);
+        Console.WriteLine("Giriş süresi (doğrulama + kasa): " + sure.ElapsedMilliseconds + " ms");
+        Bekle(girildi && Myglobals.Aktif_kullanici_kodu == "kuzey" && Kasa.Sahip == "kuzey", "giriş kasayı açıyor");
+
+        // 03 betiği çalışmamış veritabanı
+        Kasa.Kapat();
+        Myglobals.Aktif_kullanici_kodu = null;
+        GeciciVeritabani(eski =>
+        {
+            Calistir(eski, "CREATE TABLE KULLANICILAR (kul_kod NVARCHAR(20), kul_ad NVARCHAR(50), kul_pw NVARCHAR(200) NOT NULL)");
+            Calistir(eski, "INSERT INTO KULLANICILAR VALUES (N'eski', N'Eski', N'pw')");
+            Baglan(eski);
+            object[] q = { "eski", "pw", null };
+            Bekle(!(bool)ac.Invoke(null, q) && ((string)q[2]).Contains("03-kayit-sahibi-ve-sifreleme.sql"), "betik çalışmadıysa giriş yok, betik söyleniyor");
+            Bekle(Myglobals.Aktif_kullanici_kodu == null && Kasa.Sahip == null, "başarısız girişte oturum yok");
+        });
+        Baglan(baglanti);
+    }
+
+    private static void Baglan(string baglanti)
+    {
+        typeof(SQLConnectionClass)
+            .GetField("SQLConnectionString", BindingFlags.NonPublic | BindingFlags.Static)
+            .SetValue(null, baglanti);
+        SQLConnectionClass.Baglanti();
     }
 
     // 03 betiği eski kayıtları yalnız tek kullanıcı varsa atar.

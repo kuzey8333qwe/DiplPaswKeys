@@ -38,6 +38,11 @@ namespace DiplPaswKeys.MYMODELS
         public static int SIFRE_Kaydet(SIFRE sif)
         {
             // Kullanıcıdan gelen değerler sorgu metnine eklenmez; @parametre olarak gönderilir (SQL injection önlemi).
+            if (!string.Equals(CLS.Kasa.Sahip, CLS.Myglobals.Aktif_kullanici_kodu, StringComparison.Ordinal))
+                throw new InvalidOperationException("Kasa bu kullanıcı için açık değil.");
+            // Şifre ve not veritabanına yalnız şifreli gider.
+            string kulSifre = CLS.Kasa.Sifrele(CLS.Kasa.SifreAlani, sif.sif_kul_sifre);
+            string notlar = CLS.Kasa.Sifrele(CLS.Kasa.NotAlani, sif.sif_notlar);
             if (sif.sif_RECno == 0)
             {
                 int recno = Convert.ToInt32(CLS.SQLConnectionClass.Command(""
@@ -63,8 +68,8 @@ namespace DiplPaswKeys.MYMODELS
                     new SqlParameter("@site_adi", sif.sif_site_adi),
                     new SqlParameter("@site_url", sif.sif_site_url),
                     new SqlParameter("@kul_adi_mail", sif.sif_kul_adi_mail),
-                    new SqlParameter("@kul_sifre", sif.sif_kul_sifre),
-                    new SqlParameter("@notlar", sif.sif_notlar),
+                    new SqlParameter("@kul_sifre", kulSifre),
+                    new SqlParameter("@notlar", notlar),
                     Sahip()));
 
                 return recno;
@@ -84,8 +89,8 @@ namespace DiplPaswKeys.MYMODELS
                     new SqlParameter("@site_adi", sif.sif_site_adi),
                     new SqlParameter("@site_url", sif.sif_site_url),
                     new SqlParameter("@kul_adi_mail", sif.sif_kul_adi_mail),
-                    new SqlParameter("@kul_sifre", sif.sif_kul_sifre),
-                    new SqlParameter("@notlar", sif.sif_notlar),
+                    new SqlParameter("@kul_sifre", kulSifre),
+                    new SqlParameter("@notlar", notlar),
                     new SqlParameter("@recno", sif.sif_RECno),
                     Sahip()));
                 return etkilenen > 0 ? sif.sif_RECno : 0;

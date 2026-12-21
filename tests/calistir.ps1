@@ -18,7 +18,7 @@ $kaynaklar = foreach ($form in 'Anaform', 'Login') {
     "/resource:$hedef,DiplPaswKeys.$form.resources"
 }
 
-$dosyalar = 'CLS\ParolaHash.cs', 'CLS\Giris.cs', 'CLS\SQLConnectionClass.cs', 'CLS\Myglobals.cs', 'MYMODELS\SIFRELER.cs',
+$dosyalar = 'CLS\ParolaHash.cs', 'CLS\Giris.cs', 'CLS\Kasa.cs', 'CLS\SQLConnectionClass.cs', 'CLS\Myglobals.cs', 'MYMODELS\SIFRELER.cs',
     'Anaform.cs', 'Anaform.Designer.cs', 'Login.cs', 'Login.Designer.cs', 'Properties\AssemblyInfo.cs', 'tests\Testler.cs'
 
 $exe = Join-Path $env:TEMP 'DiplPaswKeys.Testler.exe'

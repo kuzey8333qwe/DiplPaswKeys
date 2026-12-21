@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Security.Cryptography;
 using System.Drawing;
 using System.Windows.Forms;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
@@ -10,6 +11,7 @@ namespace DiplPaswKeys
     public partial class Anaform : Form
     {
         private readonly CheckBox chkSifreGoster = new CheckBox();
+        private Action<string> Uyar = mesaj => MessageBox.Show(mesaj); // testte kutu açılmasın diye değiştirilir
 
         public Anaform()
         {
@@ -32,13 +34,14 @@ namespace DiplPaswKeys
             chkSifreGoster.Location = new Point(txtSifre.Right + 6,
                 txtSifre.Top + (txtSifre.Height - chkSifreGoster.PreferredSize.Height) / 2);
 
-            // Liste yalnız okunur; şifre sütunu görünmez.
+            // Liste yalnız okunur; şifre ve not sütunları (şifreli metin) görünmez.
             dataGridView1.ReadOnly = true;
             dataGridView1.AllowUserToAddRows = false;
             dataGridView1.AllowUserToDeleteRows = false;
             dataGridView1.DataBindingComplete += (s, e) =>
             {
                 SutunGizle("sif_kul_sifre");
+                SutunGizle("sif_notlar");
                 SutunGizle("sif_kul_kod");
             };
         }
@@ -158,6 +161,7 @@ namespace DiplPaswKeys
 
         private void btn_yeni_Click(object sender, EventArgs e)
         {
+            btnKaydet.Enabled = true;
             txtKayitNo.Text = "0";
         }
 
@@ -167,10 +171,27 @@ namespace DiplPaswKeys
             {
                 chkSifreGoster.Checked = false; // başka kayıt seçilince şifre yine gizlenir
                 DataGridViewRow row = this.dataGridView1.Rows[e.RowIndex];
+                // Liste şifreli metni taşır; yalnız tıklanan kayıt çözülür.
+                string sifre, notlar;
+                try
+                {
+                    sifre = CLS.Kasa.Coz(CLS.Kasa.SifreAlani, row.Cells["sif_kul_sifre"].Value as string);
+                    notlar = CLS.Kasa.Coz(CLS.Kasa.NotAlani, row.Cells["sif_notlar"].Value as string);
+                }
+                catch (CryptographicException)
+                {
+                    // Alanlar boş kalır ve Kaydet kapanır: yarım veri bu kaydın üstüne yazılamaz. Sil çalışır.
+                    temizle();
+                    txtKayitNo.Text = row.Cells["sif_RECno"].Value.ToString();
+                    btnKaydet.Enabled = false;
+                    Uyar("Bu kayıt çözülemedi: verisi bozulmuş ya da başka bir anahtarla şifrelenmiş. Kayıt değiştirilmedi.");
+                    return;
+                }
+                btnKaydet.Enabled = true;
                 txtKayitNo.Text = row.Cells["sif_RECno"].Value.ToString();
                 txtKullaniciAdiMail.Text = row.Cells["sif_kul_adi_mail"].Value.ToString();
-                txtSifre.Text = row.Cells["sif_kul_sifre"].Value.ToString();
-                txtNotlar.Text = row.Cells["sif_notlar"].Value.ToString();
+                txtSifre.Text = sifre;
+                txtNotlar.Text = notlar;
                 txtSiteAdi.Text = row.Cells["sif_site_adi"].Value.ToString();
                 txtSiteUrl.Text = row.Cells["sif_site_url"].Value.ToString();            //data gridden üstüne tıklanıldııgnda textboxlar dolsun diye
             }
@@ -178,6 +199,7 @@ namespace DiplPaswKeys
         void temizle()
         {
             chkSifreGoster.Checked = false;
+            btnKaydet.Enabled = true;
             txtKayitNo.Text = "0"; // 0 = yeni kayıt; hiçbir kayda dokunmaz
             txtKullaniciAdiMail.Clear();
             txtSifre.Clear();

@@ -47,6 +47,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CLS\Giris.cs" />
+    <Compile Include="CLS\Kasa.cs" />
     <Compile Include="CLS\Myglobals.cs" />
     <Compile Include="CLS\ParolaHash.cs" />
     <Compile Include="CLS\SQLConnectionClass.cs" />
