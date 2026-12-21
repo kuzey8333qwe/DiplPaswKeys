@@ -230,12 +230,18 @@ namespace DiplPaswKeys.CLS
             }
         }
 
+        // PBKDF2'den 64 bayt istemek işi iki kez yaptırır ama saldırganı yavaşlatmaz.
+        // Bu yüzden 32 bayt türetilir, AES ve HMAC anahtarları ondan ayrı etiketlerle üretilir.
         private static byte[] Turet(string parola, byte[] tuz, int tekrar)
         {
+            byte[] sonuc = new byte[AnahtarBoyu];
             using (var kdf = new Rfc2898DeriveBytes(parola, tuz, tekrar, HashAlgorithmName.SHA256))
+            using (var hmac = new HMACSHA256(kdf.GetBytes(32)))
             {
-                return kdf.GetBytes(AnahtarBoyu);
+                Buffer.BlockCopy(hmac.ComputeHash(Encoding.UTF8.GetBytes("DiplPaswKeys kasa: sifreleme")), 0, sonuc, 0, 32);
+                Buffer.BlockCopy(hmac.ComputeHash(Encoding.UTF8.GetBytes("DiplPaswKeys kasa: dogrulama")), 0, sonuc, 32, 32);
             }
+            return sonuc;
         }
 
         private static byte[] Rastgele(int boy)
