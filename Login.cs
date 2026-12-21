@@ -59,7 +59,10 @@ namespace DiplPaswKeys
                 string kullaniciAdi = CLS.Giris.Dene(kod, parola, out kayitliKod);
                 if (kullaniciAdi == null)
                 {
-                    hata = "Bilgiler Hatalı";
+                    TimeSpan kalan = CLS.Giris.KalanBekleme;
+                    hata = kalan > TimeSpan.Zero
+                        ? "Çok fazla hatalı deneme. " + Math.Ceiling(kalan.TotalSeconds) + " saniye bekleyin."
+                        : "Bilgiler Hatalı";
                     return false;
                 }
                 CLS.Kasa.Ac(kayitliKod, parola);

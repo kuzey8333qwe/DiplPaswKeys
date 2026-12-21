@@ -14,6 +14,10 @@ namespace DiplPaswKeys.CLS
         private const int TuzBoyu = 16;
         private const int HashBoyu = 32;
 
+        // Hiçbir şifreyle eşleşmesi beklenmeyen kayıt; doğrulaması gerçek kayıtla aynı süreyi alır.
+        internal static readonly string SahteKayit = Onek + TekrarSayisi + "$"
+            + Convert.ToBase64String(new byte[TuzBoyu]) + "$" + Convert.ToBase64String(new byte[HashBoyu]);
+
         public static string Olustur(string parola)
         {
             byte[] tuz = new byte[TuzBoyu]; // her kullanıcıya rastgele tuz: aynı şifre farklı hash üretir

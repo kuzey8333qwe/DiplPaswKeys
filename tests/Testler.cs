@@ -12,6 +12,7 @@ using DiplPaswKeys.MYMODELS;
 internal static class Testler
 {
     private static int gecen, kalan;
+    private static TimeSpan saat; // giriş bekletmesi için sahte saat
 
     private static void Bekle(bool kosul, string ad)
     {
@@ -23,6 +24,7 @@ internal static class Testler
     private static int Main()
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
+        Giris.Saat = () => saat;
         HakkimdaTestleri();
         MarkaTestleri();
         HashTestleri();
@@ -124,9 +126,11 @@ internal static class Testler
 
             KayitTestleri(baglanti);
             GizlilikTestleri();
+            saat += TimeSpan.FromSeconds(31); // yukarıdaki yanlış denemelerin bekletmesi dolsun
             SahiplikTestleri(baglanti);
             KasaTestleri(baglanti);
             OturumTestleri(baglanti);
+            KilitTestleri();
         }
         finally
         {
@@ -443,6 +447,47 @@ internal static class Testler
             Bekle(Myglobals.Aktif_kullanici_kodu == null && Kasa.Sahip == null, "başarısız girişte oturum yok");
         });
         Baglan(baglanti);
+    }
+
+    private static bool Gir(string parola)
+    {
+        return Giris.Dene("kuzey", parola) != null;
+    }
+
+    private static void KilitTestleri()
+    {
+        saat += TimeSpan.FromSeconds(31);
+        Bekle(Gir("eskiSifre"), "bekletme testi öncesi giriş");
+
+        for (int i = 0; i < 4; i++) Gir("yanlis");
+        Bekle(Giris.KalanBekleme == TimeSpan.Zero && Gir("eskiSifre"), "4 yanlışta bekletme yok");
+        for (int i = 0; i < 4; i++) Gir("yanlis");
+        Bekle(Giris.KalanBekleme == TimeSpan.Zero, "başarılı giriş sayacı sıfırlıyor");
+
+        Giris.Dene("yok", "yanlis"); // 5. yanlış; olmayan kullanıcı da sayılır
+        Bekle(Giris.KalanBekleme == TimeSpan.FromSeconds(30), "5 yanlışta 30 sn bekletme");
+        Bekle(!Gir("eskiSifre"), "beklerken doğru şifre de kabul edilmiyor");
+
+        object[] p = { "kuzey", "eskiSifre", null };
+        typeof(Login).GetMethod("OturumAc", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, p);
+        Bekle(((string)p[2]).Contains("30 saniye"), "ekranda bekleme süresi");
+
+        saat += TimeSpan.FromSeconds(29);
+        Bekle(!Gir("eskiSifre"), "29. saniyede hâlâ bekliyor");
+        saat += TimeSpan.FromSeconds(1);
+        Bekle(Gir("eskiSifre"), "30 sn sonra giriş açılıyor");
+
+        // Olmayan kullanıcı ile yanlış şifre benzer sürmeli
+        var olcer = System.Diagnostics.Stopwatch.StartNew();
+        Gir("yanlis");
+        long varOlan = olcer.ElapsedMilliseconds;
+        olcer.Restart();
+        Giris.Dene("yok", "yanlis");
+        long olmayan = olcer.ElapsedMilliseconds;
+        Console.WriteLine("Yanlış şifre: " + varOlan + " ms, olmayan kullanıcı: " + olmayan + " ms");
+        Bekle(olmayan > varOlan / 2 && olmayan < varOlan * 2, "olmayan kullanıcıda aynı maliyet");
+        Bekle(!ParolaHash.Dogrula("yanlis", ParolaHash.SahteKayit) && ParolaHash.HashMi(ParolaHash.SahteKayit), "sahte kayıt eşleşmiyor");
+        Gir("eskiSifre");
     }
 
     private static void Baglan(string baglanti)
