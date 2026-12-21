@@ -96,12 +96,25 @@ internal static class Testler
             Bekle(Giris.Dene("yok", "eskiSifre") == null, "olmayan kullanıcı");
             Bekle(Giris.Dene("' OR '1'='1", "eskiSifre") == null, "SQL injection denemesi");
             Bekle(Giris.Dene("bos", "") == null, "boş şifreli kayıtla girilemiyor");
+
+            KayitTestleri(baglanti);
         }
         finally
         {
             SqlConnection.ClearAllPools();
             Calistir(sunucu, "ALTER DATABASE " + db + " SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE " + db);
         }
+    }
+
+    private static void KayitTestleri(string baglanti)
+    {
+        Calistir(baglanti, "CREATE TABLE SIFRELER (sif_RECno INT IDENTITY(1,1), sif_site_adi NVARCHAR(50))");
+        Calistir(baglanti, "INSERT INTO SIFRELER VALUES (N'banka'), (N'eposta')");
+
+        object yeni = SQLConnectionClass.Command(
+            "INSERT INTO SIFRELER (sif_site_adi) OUTPUT INSERTED.sif_RECno VALUES (@a)",
+            new SqlParameter("@a", "okul"));
+        Bekle(Convert.ToInt32(yeni) == 3, "yeni kayıt kendi numarasını döndürüyor");
     }
 
     private static void Calistir(string baglanti, string sorgu)

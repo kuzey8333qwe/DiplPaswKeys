@@ -35,8 +35,10 @@ namespace DiplPaswKeys.CLS
                 com.Parameters.Clear(); // com tüm çağrılarda ortak; önceki sorgunun parametreleri kalmasın
                 if (parameters != null) com.Parameters.AddRange(parameters);
 
-                // Eğer sorgu bir veri çekme işlemi değilse ExecuteNonQuery kullanın
-                if (query.TrimStart().StartsWith("INSERT") || query.TrimStart().StartsWith("UPDATE") || query.TrimStart().StartsWith("DELETE"))
+                // Eğer sorgu bir veri çekme işlemi değilse ExecuteNonQuery kullanın.
+                // "OUTPUT INSERTED" içeren INSERT değer döndürür: ExecuteNonQuery yeni kayıt numarasını değil satır sayısını (1) verirdi.
+                if (!query.Contains("OUTPUT INSERTED")
+                    && (query.TrimStart().StartsWith("INSERT") || query.TrimStart().StartsWith("UPDATE") || query.TrimStart().StartsWith("DELETE")))
                 {
                     obj = com.ExecuteNonQuery(); // Bu komut, etkilenen satır sayısını döndürür
                 }
