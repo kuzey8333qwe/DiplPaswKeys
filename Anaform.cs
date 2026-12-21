@@ -188,14 +188,14 @@ namespace DiplPaswKeys
 
         private void button4_Click(object sender, EventArgs e)
         {
-            DialogResult result = MessageBox.Show("kullanıcı giriş panelinden çıkılsın mı", "EMRE Technology", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            DialogResult result = MessageBox.Show("kullanıcı giriş panelinden çıkılsın mı", CLS.Myglobals.Marka, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
                 Application.Exit();
         }
 
         private void button5_Click(object sender, EventArgs e)
         {
-            DialogResult result = MessageBox.Show("kullanıcı giriş panelinden çıkılsın mı", "EMRE Technology", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            DialogResult result = MessageBox.Show("kullanıcı giriş panelinden çıkılsın mı", CLS.Myglobals.Marka, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
                 Application.Exit();
         }

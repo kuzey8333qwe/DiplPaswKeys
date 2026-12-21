@@ -23,6 +23,7 @@ internal static class Testler
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         HakkimdaTestleri();
+        MarkaTestleri();
         HashTestleri();
         GirisTestleri();
         Console.WriteLine(gecen + " geçti, " + kalan + " kaldı");
@@ -35,6 +36,15 @@ internal static class Testler
         string kaynak = System.IO.File.ReadAllText("Anaform.cs");
         Bekle(!System.Text.RegularExpressions.Regex.IsMatch(kaynak, @"\d{9}"), "Hakkımda'da öğrenci numarası yok");
         Bekle(kaynak.Contains("Kuzey Ata Kılıç · Bilgisayar Programcılığı"), "Hakkımda metni");
+    }
+
+    private static void MarkaTestleri()
+    {
+        Bekle(Myglobals.Marka == "Kuzata Yazılım", "marka adı");
+        var sirket = typeof(Testler).Assembly.GetCustomAttribute<AssemblyCompanyAttribute>();
+        Bekle(sirket != null && sirket.Company == Myglobals.Marka, "derleme bilgisindeki şirket adı");
+        foreach (string dosya in new[] { "Anaform.cs", "Login.cs" })
+            Bekle(!System.IO.File.ReadAllText(dosya).Contains("EMRE"), "eski ad kalmadı: " + dosya);
     }
 
     private static void HashTestleri()

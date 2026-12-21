@@ -19,7 +19,7 @@ $kaynaklar = foreach ($form in 'Anaform', 'Login') {
 }
 
 $dosyalar = 'CLS\ParolaHash.cs', 'CLS\Giris.cs', 'CLS\SQLConnectionClass.cs', 'CLS\Myglobals.cs', 'MYMODELS\SIFRELER.cs',
-    'Anaform.cs', 'Anaform.Designer.cs', 'Login.cs', 'Login.Designer.cs', 'tests\Testler.cs'
+    'Anaform.cs', 'Anaform.Designer.cs', 'Login.cs', 'Login.Designer.cs', 'Properties\AssemblyInfo.cs', 'tests\Testler.cs'
 
 $exe = Join-Path $env:TEMP 'DiplPaswKeys.Testler.exe'
 & $csc /nologo /utf8output /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$exe" $kaynaklar $dosyalar
