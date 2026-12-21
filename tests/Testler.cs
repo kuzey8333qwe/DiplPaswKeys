@@ -26,6 +26,7 @@ internal static class Testler
         MarkaTestleri();
         HashTestleri();
         GirisTestleri();
+        SahipAtamaTestleri();
         Console.WriteLine(gecen + " geçti, " + kalan + " kaldı");
         return kalan == 0 ? 0 : 1;
     }
@@ -122,6 +123,7 @@ internal static class Testler
 
             KayitTestleri(baglanti);
             GizlilikTestleri();
+            SahiplikTestleri(baglanti);
         }
         finally
         {
@@ -134,6 +136,10 @@ internal static class Testler
     {
         Calistir(baglanti, "CREATE TABLE SIFRELER (sif_RECno INT IDENTITY(1,1), sif_site_adi NVARCHAR(10), sif_site_url NVARCHAR(100), "
             + "sif_kul_adi_mail NVARCHAR(100), sif_kul_sifre NVARCHAR(100), sif_notlar NVARCHAR(200), sif_kayit_tarih DATETIME, sif_guncelleme_tarih DATETIME)");
+        Calistir(baglanti, Betik03());
+        Calistir(baglanti, Betik03());
+        Bekle(true, "03 betiği iki kez çalışıyor");
+        Myglobals.Aktif_kullanici_kodu = "kuzey"; // oturum
 
         Bekle(SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "banka" }) == 1, "ilk kayıt 1 numara");
         Bekle(SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "eposta" }) == 2, "yeni kayıt kendi numarasını döndürüyor");
@@ -209,6 +215,7 @@ internal static class Testler
             Bekle(!goster.Checked && kutu.UseSystemPasswordChar, "temizleyince Göster kapanıyor");
 
             Bekle(liste.Columns.Contains("sif_kul_sifre") && !liste.Columns["sif_kul_sifre"].Visible, "listede şifre sütunu gizli");
+            Bekle(liste.Columns.Contains("sif_kul_kod") && !liste.Columns["sif_kul_kod"].Visible, "listede sahip sütunu gizli");
             Bekle(liste.ReadOnly && !liste.AllowUserToAddRows && !liste.AllowUserToDeleteRows, "liste yalnız okunur");
 
             string resim = Environment.GetEnvironmentVariable("DIPL_EKRAN"); // istenirse ekran görüntüsü
@@ -218,6 +225,110 @@ internal static class Testler
                     form.DrawToBitmap(bmp, new System.Drawing.Rectangle(0, 0, form.Width, form.Height));
                     bmp.Save(resim);
                 }
+        }
+    }
+
+    private static string Betik03()
+    {
+        return System.IO.File.ReadAllText(@"sql\03-kayit-sahibi-ve-sifreleme.sql");
+    }
+
+    private static object Deger(string baglanti, string sorgu)
+    {
+        using (var con = new SqlConnection(baglanti))
+        using (var com = new SqlCommand(sorgu, con))
+        {
+            con.Open();
+            return com.ExecuteScalar();
+        }
+    }
+
+    private static void SahiplikTestleri(string baglanti)
+    {
+        Calistir(baglanti, "INSERT INTO KULLANICILAR (kul_kod, kul_ad, kul_pw) VALUES (N'ayse', N'Ayşe', N'aysePw')");
+
+        // Oturum kodu kullanıcının yazdığı değil veritabanındaki kod
+        string kod;
+        Bekle(Giris.Dene("KUZEY", "eskiSifre", out kod) == "Kuzey" && kod == "kuzey", "kod veritabanından alınıyor");
+        Bekle(Giris.Dene("kuzey   ", "eskiSifre", out kod) == "Kuzey" && kod == "kuzey", "sondaki boşluk koda geçmiyor");
+        Bekle(Giris.Dene("kuzey", "yanlis", out kod) == null && kod == null, "yanlış şifrede kod dönmüyor");
+
+        Calistir(baglanti, "INSERT INTO KULLANICILAR (kul_kod, kul_ad, kul_pw) VALUES (N'Ayse', N'İkinci', N'aysePw')");
+        Bekle(Giris.Dene("ayse", "aysePw") == null, "aynı koddan iki satır varsa giriş yok");
+        Calistir(baglanti, "DELETE FROM KULLANICILAR WHERE kul_ad = N'İkinci'");
+
+        Myglobals.Aktif_kullanici_kodu = "kuzey";
+        int no = SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "kuzeyin" });
+        int kuzeyAdet = SIFRELER.SIFRE_Listele().Rows.Count;
+
+        Myglobals.Aktif_kullanici_kodu = "ayse";
+        Bekle(SIFRELER.SIFRE_Listele().Rows.Count == 0, "başka kullanıcının kaydı görünmüyor");
+        Bekle(SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_RECno = no, sif_site_adi = "ele" }) == 0, "başkasının kaydı güncellenemiyor");
+        Bekle(!SIFRELER.SIFRE_Sil(no), "başkasının kaydı silinemiyor");
+        SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "aysenin" });
+        Bekle(SIFRELER.SIFRE_Listele().Rows.Count == 1, "kendi kaydını görüyor");
+
+        Myglobals.Aktif_kullanici_kodu = "kuzey";
+        Bekle(SIFRELER.SIFRE_Listele().Rows.Count == kuzeyAdet, "diğerinin kaydı listeye karışmıyor");
+        Bekle((string)Deger(baglanti, "SELECT sif_site_adi FROM SIFRELER WHERE sif_RECno = " + no) == "kuzeyin", "kayıt değişmemiş");
+
+        Myglobals.Aktif_kullanici_kodu = null;
+        bool hata = false;
+        try { SIFRELER.SIFRE_Listele(); }
+        catch (InvalidOperationException) { hata = true; }
+        Bekle(hata, "oturumsuz erişim yok");
+        Myglobals.Aktif_kullanici_kodu = "kuzey";
+    }
+
+    // 03 betiği eski kayıtları yalnız tek kullanıcı varsa atar.
+    private static void SahipAtamaTestleri()
+    {
+        foreach (bool tekKullanici in new[] { true, false })
+            GeciciVeritabani(baglanti =>
+            {
+                Calistir(baglanti, "CREATE TABLE KULLANICILAR (kul_kod NCHAR(10), kul_ad NVARCHAR(50), kul_pw NVARCHAR(200) NOT NULL)");
+                Calistir(baglanti, "CREATE TABLE SIFRELER (sif_RECno INT IDENTITY(1,1), sif_kul_sifre NVARCHAR(100), sif_notlar NVARCHAR(200))");
+                Calistir(baglanti, "INSERT INTO KULLANICILAR VALUES (N'tek', N'Tek', N'x')");
+                if (!tekKullanici) Calistir(baglanti, "INSERT INTO KULLANICILAR VALUES (N'iki', N'İki', N'x')");
+                Calistir(baglanti, "INSERT INTO SIFRELER VALUES (N'a', N'n'), (N'b', NULL)");
+
+                string mesaj = "";
+                using (var con = new SqlConnection(baglanti))
+                {
+                    con.InfoMessage += (s, e) => mesaj += e.Message;
+                    con.Open();
+                    for (int i = 0; i < 2; i++)
+                        using (var com = new SqlCommand(Betik03(), con)) com.ExecuteNonQuery();
+                }
+
+                int sahipsiz = (int)Deger(baglanti, "SELECT COUNT(*) FROM SIFRELER WHERE sif_kul_kod IS NULL");
+                if (tekKullanici)
+                {
+                    Bekle(sahipsiz == 0 && (int)Deger(baglanti, "SELECT COUNT(*) FROM SIFRELER WHERE DATALENGTH(sif_kul_kod) = 6") == 2,
+                        "tek kullanıcıda kayıtlar ona atanıyor (dolgusuz)");
+                    Bekle(mesaj == "", "tek kullanıcıda uyarı yok");
+                }
+                else
+                {
+                    Bekle(sahipsiz == 2, "çok kullanıcıda kayıtlar sahipsiz kalıyor");
+                    Bekle(mesaj.Contains("sahipsiz"), "sahipsiz kayıt bildiriliyor");
+                }
+            });
+    }
+
+    private static void GeciciVeritabani(Action<string> is_)
+    {
+        const string sunucu = @"Server=(localdb)\MSSQLLocalDB;Trusted_Connection=True;";
+        string db = "DiplPaswKeys_Test_" + Guid.NewGuid().ToString("N");
+        Calistir(sunucu, "CREATE DATABASE " + db);
+        try
+        {
+            is_(sunucu + "Database=" + db + ";Pooling=False;");
+        }
+        finally
+        {
+            SqlConnection.ClearAllPools();
+            Calistir(sunucu, "ALTER DATABASE " + db + " SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE " + db);
         }
     }
 

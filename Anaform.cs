@@ -36,7 +36,11 @@ namespace DiplPaswKeys
             dataGridView1.ReadOnly = true;
             dataGridView1.AllowUserToAddRows = false;
             dataGridView1.AllowUserToDeleteRows = false;
-            dataGridView1.DataBindingComplete += (s, e) => SutunGizle("sif_kul_sifre");
+            dataGridView1.DataBindingComplete += (s, e) =>
+            {
+                SutunGizle("sif_kul_sifre");
+                SutunGizle("sif_kul_kod");
+            };
         }
 
         private void SutunGizle(string ad)
@@ -52,7 +56,7 @@ namespace DiplPaswKeys
         }
         private void Griddoldur()
         {
-            dataGridView1.DataSource = CLS.SQLConnectionClass.Table("select * from SIFRELER");
+            dataGridView1.DataSource = MYMODELS.SIFRELER.SIFRE_Listele(); // yalnız oturumdaki kullanıcının kayıtları
         }
         private void button1_Click(object sender, EventArgs e)
         {
@@ -199,12 +203,6 @@ namespace DiplPaswKeys
             if (result == DialogResult.Yes)
                 Application.Exit();
         }
-        private int GetNextRecNo()
-        {
-            DataTable dt = CLS.SQLConnectionClass.Table("SELECT ISNULL(MAX(sif_RECno), 0) + 1 AS NextRecNo FROM SIFRELER");
-            return Convert.ToInt32(dt.Rows[0]["NextRecNo"]);
-        }
-
         private void maviToolStripMenuItem_Click(object sender, EventArgs e)
         {
             this.BackColor=Color.Blue;

@@ -24,11 +24,12 @@ namespace DiplPaswKeys
 
         private void button1_Click(object sender, EventArgs e)
         {
-            string kullaniciAdi = CLS.Giris.Dene(txt_kullanici_adi.Text, txt_şifre.Text);
+            string kayitliKod;
+            string kullaniciAdi = CLS.Giris.Dene(txt_kullanici_adi.Text, txt_şifre.Text, out kayitliKod);
             if (kullaniciAdi != null)
             {
                 CLS.Myglobals.Aktif_kullanici_adi = kullaniciAdi;
-                CLS.Myglobals.Aktif_kullanici_kodu =txt_kullanici_adi.Text;
+                CLS.Myglobals.Aktif_kullanici_kodu = kayitliKod;
 
                 this.Hide(); 
                 new Anaform().ShowDialog();
