@@ -32,8 +32,57 @@ internal static class Testler
         HashTestleri();
         GirisTestleri();
         SahipAtamaTestleri();
+        SemaTestleri();
         Console.WriteLine(gecen + " geçti, " + kalan + " kaldı");
         return kalan == 0 ? 0 : 1;
+    }
+
+    // schema.sql sıfırdan kurulumda yetiyor mu: ilk kullanıcıyı ekle, gir, kayıt yaz.
+    private static void SemaTestleri()
+    {
+        const string sunucu = @"Server=(localdb)\MSSQLLocalDB;Trusted_Connection=True;";
+        string db = "DiplPaswKeys_Sema_" + Guid.NewGuid().ToString("N");
+        string betik = System.IO.File.ReadAllText(@"sql\schema.sql").Replace("Dipp_pass_keys", db);
+        string baglanti = sunucu + "Database=" + db + ";Pooling=False;";
+        try
+        {
+            // GO bir SQL komutu değil, SSMS'in ayırıcısıdır: burada parçalara bölüyoruz.
+            for (int kez = 0; kez < 2; kez++)
+                using (var con = new SqlConnection(sunucu + "Pooling=False;"))
+                {
+                    con.Open();
+                    foreach (string parca in System.Text.RegularExpressions.Regex.Split(betik, @"(?m)^GO\s*$"))
+                        if (parca.Trim().Length > 0)
+                            using (var com = new SqlCommand(parca, con)) com.ExecuteNonQuery();
+                }
+            Bekle(true, "schema.sql iki kez çalışıyor");
+
+            typeof(SQLConnectionClass)
+                .GetField("SQLConnectionString", BindingFlags.NonPublic | BindingFlags.Static)
+                .SetValue(null, baglanti);
+            SQLConnectionClass.Baglanti();
+            saat += TimeSpan.FromMinutes(5); // önceki testlerin giriş bekletmesi dolsun
+
+            // README'deki "ilk kullanıcı" adımı
+            Calistir(baglanti, "INSERT INTO KULLANICILAR (kul_kod, kul_ad, kul_pw) VALUES (N'ilk', N'İlk Kullanıcı', N'IlkSifre1')");
+            Bekle(Giris.Dene("ilk", "IlkSifre1") == "İlk Kullanıcı", "yeni kurulumda ilk giriş");
+            Bekle(ParolaHash.HashMi((string)Deger(baglanti, "SELECT kul_pw FROM KULLANICILAR")), "ilk girişte hash sütuna sığıyor");
+
+            Oturum("ilk", "IlkSifre1");
+            string uzun = new string('ş', 3000);
+            int no = SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "site", sif_kul_sifre = "gizli", sif_notlar = uzun });
+            var liste = SIFRELER.SIFRE_Listele();
+            Bekle(no == 1 && liste.Rows.Count == 1, "yeni kurulumda kayıt ekleme ve listeleme");
+            Bekle(Kasa.Coz(Kasa.NotAlani, (string)liste.Rows[0]["sif_notlar"]) == uzun, "uzun not kırpılmadan saklanıyor");
+            Bekle(SIFRELER.SIFRE_Sil(no), "yeni kurulumda silme");
+        }
+        finally
+        {
+            Kasa.Kapat();
+            SqlConnection.ClearAllPools();
+            Calistir(sunucu, "IF DB_ID(N'" + db + "') IS NOT NULL BEGIN ALTER DATABASE " + db
+                + " SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE " + db + " END");
+        }
     }
 
     // Hakkımda penceresinde kişisel numara durmasın
