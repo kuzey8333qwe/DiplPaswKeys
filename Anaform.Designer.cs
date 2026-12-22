@@ -73,9 +73,10 @@
             // 
             this.button1.Font = new System.Drawing.Font("Microsoft Sans Serif", 13.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
             this.button1.ImageAlign = System.Drawing.ContentAlignment.BottomCenter;
-            this.button1.Location = new System.Drawing.Point(639, 263);
+            this.button1.Location = new System.Drawing.Point(479, 214);
+            this.button1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(149, 46);
+            this.button1.Size = new System.Drawing.Size(112, 37);
             this.button1.TabIndex = 11;
             this.button1.Text = "Ekle";
             this.button1.UseVisualStyleBackColor = true;
@@ -84,9 +85,10 @@
             // button2
             // 
             this.button2.Font = new System.Drawing.Font("Microsoft Sans Serif", 13.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
-            this.button2.Location = new System.Drawing.Point(639, 314);
+            this.button2.Location = new System.Drawing.Point(479, 255);
+            this.button2.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(149, 46);
+            this.button2.Size = new System.Drawing.Size(112, 37);
             this.button2.TabIndex = 12;
             this.button2.Text = "Sil";
             this.button2.UseVisualStyleBackColor = true;
@@ -94,9 +96,10 @@
             // button3
             // 
             this.button3.Font = new System.Drawing.Font("Microsoft Sans Serif", 13.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
-            this.button3.Location = new System.Drawing.Point(639, 365);
+            this.button3.Location = new System.Drawing.Point(479, 297);
+            this.button3.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.button3.Name = "button3";
-            this.button3.Size = new System.Drawing.Size(149, 46);
+            this.button3.Size = new System.Drawing.Size(112, 37);
             this.button3.TabIndex = 13;
             this.button3.Text = "Güncelle";
             this.button3.UseVisualStyleBackColor = true;
@@ -122,18 +125,21 @@
             this.groupBox1.Controls.Add(this.label2);
             this.groupBox1.Controls.Add(this.label1);
             this.groupBox1.Dock = System.Windows.Forms.DockStyle.Left;
-            this.groupBox1.Location = new System.Drawing.Point(0, 49);
+            this.groupBox1.Location = new System.Drawing.Point(0, 40);
+            this.groupBox1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(415, 671);
+            this.groupBox1.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.groupBox1.Size = new System.Drawing.Size(311, 545);
             this.groupBox1.TabIndex = 15;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Kayıt";
             // 
             // btn_temizle
             // 
-            this.btn_temizle.Location = new System.Drawing.Point(191, 500);
+            this.btn_temizle.Location = new System.Drawing.Point(143, 406);
+            this.btn_temizle.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btn_temizle.Name = "btn_temizle";
-            this.btn_temizle.Size = new System.Drawing.Size(97, 44);
+            this.btn_temizle.Size = new System.Drawing.Size(73, 36);
             this.btn_temizle.TabIndex = 25;
             this.btn_temizle.Text = "Temizle";
             this.btn_temizle.UseVisualStyleBackColor = true;
@@ -141,9 +147,10 @@
             // 
             // btn_yeni
             // 
-            this.btn_yeni.Location = new System.Drawing.Point(283, 91);
+            this.btn_yeni.Location = new System.Drawing.Point(212, 74);
+            this.btn_yeni.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btn_yeni.Name = "btn_yeni";
-            this.btn_yeni.Size = new System.Drawing.Size(30, 23);
+            this.btn_yeni.Size = new System.Drawing.Size(22, 19);
             this.btn_yeni.TabIndex = 24;
             this.btn_yeni.Text = "+";
             this.btn_yeni.UseVisualStyleBackColor = true;
@@ -151,9 +158,10 @@
             // 
             // btnKaydet
             // 
-            this.btnKaydet.Location = new System.Drawing.Point(191, 450);
+            this.btnKaydet.Location = new System.Drawing.Point(143, 366);
+            this.btnKaydet.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnKaydet.Name = "btnKaydet";
-            this.btnKaydet.Size = new System.Drawing.Size(97, 44);
+            this.btnKaydet.Size = new System.Drawing.Size(73, 36);
             this.btnKaydet.TabIndex = 23;
             this.btnKaydet.Text = "Kaydet";
             this.btnKaydet.UseVisualStyleBackColor = true;
@@ -161,9 +169,10 @@
             // 
             // btnSil
             // 
-            this.btnSil.Location = new System.Drawing.Point(191, 400);
+            this.btnSil.Location = new System.Drawing.Point(143, 325);
+            this.btnSil.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnSil.Name = "btnSil";
-            this.btnSil.Size = new System.Drawing.Size(97, 44);
+            this.btnSil.Size = new System.Drawing.Size(73, 36);
             this.btnSil.TabIndex = 22;
             this.btnSil.Text = "Sil";
             this.btnSil.UseVisualStyleBackColor = true;
@@ -171,98 +180,110 @@
             // 
             // txtNotlar
             // 
-            this.txtNotlar.Location = new System.Drawing.Point(157, 291);
+            this.txtNotlar.Location = new System.Drawing.Point(118, 236);
+            this.txtNotlar.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.txtNotlar.Multiline = true;
             this.txtNotlar.Name = "txtNotlar";
-            this.txtNotlar.Size = new System.Drawing.Size(156, 103);
+            this.txtNotlar.Size = new System.Drawing.Size(118, 84);
             this.txtNotlar.TabIndex = 21;
             // 
             // label6
             // 
             this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(102, 291);
+            this.label6.Location = new System.Drawing.Point(76, 236);
+            this.label6.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(49, 16);
+            this.label6.Size = new System.Drawing.Size(41, 13);
             this.label6.TabIndex = 20;
             this.label6.Text = "Notlar :";
             // 
             // txtSifre
             // 
-            this.txtSifre.Location = new System.Drawing.Point(157, 248);
+            this.txtSifre.Location = new System.Drawing.Point(118, 202);
+            this.txtSifre.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.txtSifre.Name = "txtSifre";
-            this.txtSifre.Size = new System.Drawing.Size(156, 22);
+            this.txtSifre.Size = new System.Drawing.Size(118, 20);
             this.txtSifre.TabIndex = 19;
             // 
             // txtKullaniciAdiMail
             // 
-            this.txtKullaniciAdiMail.Location = new System.Drawing.Point(157, 206);
+            this.txtKullaniciAdiMail.Location = new System.Drawing.Point(118, 167);
+            this.txtKullaniciAdiMail.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.txtKullaniciAdiMail.Name = "txtKullaniciAdiMail";
-            this.txtKullaniciAdiMail.Size = new System.Drawing.Size(156, 22);
+            this.txtKullaniciAdiMail.Size = new System.Drawing.Size(118, 20);
             this.txtKullaniciAdiMail.TabIndex = 18;
             // 
             // txtSiteUrl
             // 
-            this.txtSiteUrl.Location = new System.Drawing.Point(157, 166);
+            this.txtSiteUrl.Location = new System.Drawing.Point(118, 135);
+            this.txtSiteUrl.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.txtSiteUrl.Name = "txtSiteUrl";
-            this.txtSiteUrl.Size = new System.Drawing.Size(156, 22);
+            this.txtSiteUrl.Size = new System.Drawing.Size(118, 20);
             this.txtSiteUrl.TabIndex = 17;
             // 
             // txtSiteAdi
             // 
-            this.txtSiteAdi.Location = new System.Drawing.Point(157, 129);
+            this.txtSiteAdi.Location = new System.Drawing.Point(118, 105);
+            this.txtSiteAdi.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.txtSiteAdi.Name = "txtSiteAdi";
-            this.txtSiteAdi.Size = new System.Drawing.Size(156, 22);
+            this.txtSiteAdi.Size = new System.Drawing.Size(118, 20);
             this.txtSiteAdi.TabIndex = 16;
             // 
             // txtKayitNo
             // 
-            this.txtKayitNo.Location = new System.Drawing.Point(157, 88);
+            this.txtKayitNo.Location = new System.Drawing.Point(118, 72);
+            this.txtKayitNo.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.txtKayitNo.Name = "txtKayitNo";
-            this.txtKayitNo.Size = new System.Drawing.Size(120, 22);
+            this.txtKayitNo.Size = new System.Drawing.Size(91, 20);
             this.txtKayitNo.TabIndex = 15;
             // 
             // label5
             // 
             this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(111, 251);
+            this.label5.Location = new System.Drawing.Point(83, 204);
+            this.label5.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(40, 16);
+            this.label5.Size = new System.Drawing.Size(34, 13);
             this.label5.TabIndex = 14;
             this.label5.Text = "Şifre :";
             // 
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(31, 209);
+            this.label4.Location = new System.Drawing.Point(23, 170);
+            this.label4.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(120, 16);
+            this.label4.Size = new System.Drawing.Size(100, 13);
             this.label4.TabIndex = 13;
             this.label4.Text = "Kullanıcı Adı / Mail :";
             // 
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(95, 169);
+            this.label3.Location = new System.Drawing.Point(71, 137);
+            this.label3.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(56, 16);
+            this.label3.Size = new System.Drawing.Size(47, 13);
             this.label3.TabIndex = 12;
             this.label3.Text = "Site Url :";
             // 
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(92, 132);
+            this.label2.Location = new System.Drawing.Point(69, 107);
+            this.label2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(59, 16);
+            this.label2.Size = new System.Drawing.Size(49, 13);
             this.label2.TabIndex = 11;
             this.label2.Text = "Site Adı :";
             // 
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(88, 91);
+            this.label1.Location = new System.Drawing.Point(66, 74);
+            this.label1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(63, 16);
+            this.label1.Size = new System.Drawing.Size(53, 13);
             this.label1.TabIndex = 10;
             this.label1.Text = "Kayıt No :";
             // 
@@ -270,9 +291,11 @@
             // 
             this.groupBox2.Controls.Add(this.dataGridView1);
             this.groupBox2.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupBox2.Location = new System.Drawing.Point(415, 49);
+            this.groupBox2.Location = new System.Drawing.Point(311, 40);
+            this.groupBox2.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(865, 671);
+            this.groupBox2.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.groupBox2.Size = new System.Drawing.Size(649, 545);
             this.groupBox2.TabIndex = 16;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Liste";
@@ -282,11 +305,12 @@
             // 
             this.dataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridView1.Dock = System.Windows.Forms.DockStyle.Right;
-            this.dataGridView1.Location = new System.Drawing.Point(6, 18);
+            this.dataGridView1.Location = new System.Drawing.Point(5, 15);
+            this.dataGridView1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.dataGridView1.Name = "dataGridView1";
             this.dataGridView1.RowHeadersWidth = 51;
             this.dataGridView1.RowTemplate.Height = 24;
-            this.dataGridView1.Size = new System.Drawing.Size(856, 650);
+            this.dataGridView1.Size = new System.Drawing.Size(642, 528);
             this.dataGridView1.TabIndex = 11;
             this.dataGridView1.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView1_CellClick);
             // 
@@ -294,9 +318,10 @@
             // 
             this.button4.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("button4.BackgroundImage")));
             this.button4.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.button4.Location = new System.Drawing.Point(1313, 0);
+            this.button4.Location = new System.Drawing.Point(985, 0);
+            this.button4.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.button4.Name = "button4";
-            this.button4.Size = new System.Drawing.Size(41, 36);
+            this.button4.Size = new System.Drawing.Size(31, 29);
             this.button4.TabIndex = 0;
             this.button4.UseVisualStyleBackColor = true;
             this.button4.Click += new System.EventHandler(this.button4_Click);
@@ -305,9 +330,10 @@
             // 
             this.button5.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("button5.BackgroundImage")));
             this.button5.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.button5.Location = new System.Drawing.Point(1224, 0);
+            this.button5.Location = new System.Drawing.Point(918, 0);
+            this.button5.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.button5.Name = "button5";
-            this.button5.Size = new System.Drawing.Size(56, 49);
+            this.button5.Size = new System.Drawing.Size(42, 40);
             this.button5.TabIndex = 17;
             this.button5.UseVisualStyleBackColor = true;
             this.button5.Click += new System.EventHandler(this.button5_Click);
@@ -319,7 +345,7 @@
             this.arkaPlanToolStripMenuItem,
             this.hakkımdaToolStripMenuItem});
             this.contextMenuStrip1.Name = "contextMenuStrip1";
-            this.contextMenuStrip1.Size = new System.Drawing.Size(146, 52);
+            this.contextMenuStrip1.Size = new System.Drawing.Size(129, 48);
             // 
             // arkaPlanToolStripMenuItem
             // 
@@ -328,41 +354,41 @@
             this.turuncuToolStripMenuItem,
             this.yeşilToolStripMenuItem});
             this.arkaPlanToolStripMenuItem.Name = "arkaPlanToolStripMenuItem";
-            this.arkaPlanToolStripMenuItem.Size = new System.Drawing.Size(145, 24);
+            this.arkaPlanToolStripMenuItem.Size = new System.Drawing.Size(128, 22);
             this.arkaPlanToolStripMenuItem.Text = "Arka Plan";
             // 
             // maviToolStripMenuItem
             // 
             this.maviToolStripMenuItem.Name = "maviToolStripMenuItem";
-            this.maviToolStripMenuItem.Size = new System.Drawing.Size(144, 26);
+            this.maviToolStripMenuItem.Size = new System.Drawing.Size(119, 22);
             this.maviToolStripMenuItem.Text = "Mavi";
             this.maviToolStripMenuItem.Click += new System.EventHandler(this.maviToolStripMenuItem_Click);
             // 
             // turuncuToolStripMenuItem
             // 
             this.turuncuToolStripMenuItem.Name = "turuncuToolStripMenuItem";
-            this.turuncuToolStripMenuItem.Size = new System.Drawing.Size(144, 26);
+            this.turuncuToolStripMenuItem.Size = new System.Drawing.Size(119, 22);
             this.turuncuToolStripMenuItem.Text = "Turuncu";
             this.turuncuToolStripMenuItem.Click += new System.EventHandler(this.turuncuToolStripMenuItem_Click);
             // 
             // yeşilToolStripMenuItem
             // 
             this.yeşilToolStripMenuItem.Name = "yeşilToolStripMenuItem";
-            this.yeşilToolStripMenuItem.Size = new System.Drawing.Size(144, 26);
+            this.yeşilToolStripMenuItem.Size = new System.Drawing.Size(119, 22);
             this.yeşilToolStripMenuItem.Text = "Yeşil";
             this.yeşilToolStripMenuItem.Click += new System.EventHandler(this.yeşilToolStripMenuItem_Click);
             // 
             // hakkımdaToolStripMenuItem
             // 
             this.hakkımdaToolStripMenuItem.Name = "hakkımdaToolStripMenuItem";
-            this.hakkımdaToolStripMenuItem.Size = new System.Drawing.Size(145, 24);
+            this.hakkımdaToolStripMenuItem.Size = new System.Drawing.Size(128, 22);
             this.hakkımdaToolStripMenuItem.Text = "Hakkımda";
             this.hakkımdaToolStripMenuItem.Click += new System.EventHandler(this.hakkımdaToolStripMenuItem_Click);
             // 
             // hoşgeldinizToolStripMenuItem
             // 
             this.hoşgeldinizToolStripMenuItem.Name = "hoşgeldinizToolStripMenuItem";
-            this.hoşgeldinizToolStripMenuItem.Size = new System.Drawing.Size(183, 45);
+            this.hoşgeldinizToolStripMenuItem.Size = new System.Drawing.Size(148, 36);
             this.hoşgeldinizToolStripMenuItem.Text = "Hoşgeldin  ";
             this.hoşgeldinizToolStripMenuItem.Click += new System.EventHandler(this.hoşgeldinizToolStripMenuItem_Click);
             // 
@@ -375,16 +401,17 @@
             this.hoşgeldinizToolStripMenuItem});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Size = new System.Drawing.Size(1280, 49);
+            this.menuStrip1.Padding = new System.Windows.Forms.Padding(4, 2, 0, 2);
+            this.menuStrip1.Size = new System.Drawing.Size(960, 40);
             this.menuStrip1.TabIndex = 14;
             this.menuStrip1.Text = "menuStrip1";
             // 
             // Anaform
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.ClientSize = new System.Drawing.Size(1280, 720);
+            this.ClientSize = new System.Drawing.Size(960, 585);
             this.ContextMenuStrip = this.contextMenuStrip1;
             this.Controls.Add(this.button5);
             this.Controls.Add(this.button4);
@@ -396,6 +423,7 @@
             this.Controls.Add(this.menuStrip1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.MainMenuStrip = this.menuStrip1;
+            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Name = "Anaform";
             this.Text = "Form1";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.Anaform_FormClosing);
