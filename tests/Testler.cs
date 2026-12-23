@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
 using System.Reflection;
@@ -21,18 +22,44 @@ internal static class Testler
         else { kalan++; Console.WriteLine("KALDI: " + ad); }
     }
 
+    // Gruplar birbirine bağlı değildir (her biri kendi geçici veritabanını açar): calistir.ps1 onları ayrı süreçlerde,
+    // aynı anda çalıştırır. "zamanlama" süre ölçtüğü için en sonda tek başına çalışır.
+    private static readonly Dictionary<string, Action> gruplar = new Dictionary<string, Action>
+    {
+        { "temel", () => { HakkimdaTestleri(); MarkaTestleri(); AyarTestleri(); HashTestleri(); } },
+        { "sema", () => { SahipAtamaTestleri(); SemaTestleri(); } },
+        { "giris", GirisTestleri },
+        { "kayit", KayitGrubu },
+        { "kasa", KasaGrubu },
+        { "zamanlama", ZamanlamaTestleri },
+    };
+
     [STAThread]
-    private static int Main()
+    private static int Main(string[] args)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
+        if (args.Length == 1 && args[0] == "--gruplar")
+        {
+            foreach (string ad in gruplar.Keys) Console.WriteLine(ad);
+            return 0;
+        }
+        Action grup;
+        if (args.Length != 1 || !gruplar.TryGetValue(args[0], out grup))
+        {
+            Console.WriteLine("Grup adı gerekli: " + string.Join(", ", gruplar.Keys));
+            return 2;
+        }
+
         Giris.Saat = () => saat;
-        HakkimdaTestleri();
-        MarkaTestleri();
-        AyarTestleri();
-        HashTestleri();
-        GirisTestleri();
-        SahipAtamaTestleri();
-        SemaTestleri();
+        try
+        {
+            grup();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("ÇÖKTÜ: " + ex);
+            return 2;
+        }
         Console.WriteLine(gecen + " geçti, " + kalan + " kaldı");
         return kalan == 0 ? 0 : 1;
     }
@@ -48,13 +75,16 @@ internal static class Testler
         {
             // GO bir SQL komutu değil, SSMS'in ayırıcısıdır: burada parçalara bölüyoruz.
             for (int kez = 0; kez < 2; kez++)
-                using (var con = new SqlConnection(sunucu + "Pooling=False;"))
+                KilitliyseYineDene(() =>
                 {
-                    con.Open();
-                    foreach (string parca in System.Text.RegularExpressions.Regex.Split(betik, @"(?m)^GO\s*$"))
-                        if (parca.Trim().Length > 0)
-                            using (var com = new SqlCommand(parca, con)) com.ExecuteNonQuery();
-                }
+                    using (var con = new SqlConnection(sunucu + "Pooling=False;"))
+                    {
+                        con.Open();
+                        foreach (string parca in System.Text.RegularExpressions.Regex.Split(betik, @"(?m)^GO\s*$"))
+                            if (parca.Trim().Length > 0)
+                                using (var com = new SqlCommand(parca, con)) com.ExecuteNonQuery();
+                    }
+                });
             Bekle(true, "schema.sql iki kez çalışıyor");
 
             typeof(SQLConnectionClass)
@@ -152,18 +182,9 @@ internal static class Testler
 
     private static void GirisTestleri()
     {
-        const string sunucu = @"Server=(localdb)\MSSQLLocalDB;Trusted_Connection=True;";
-        string db = "DiplPaswKeys_Test_" + Guid.NewGuid().ToString("N");
-
-        Calistir(sunucu, "CREATE DATABASE " + db);
-        try
+        GeciciVeritabani(baglanti =>
         {
-            string baglanti = sunucu + "Database=" + db + ";Pooling=False;";
-            // App.config yerine geçici veritabanı: gerçek veritabanına bağlanılmaz
-            typeof(SQLConnectionClass)
-                .GetField("SQLConnectionString", BindingFlags.NonPublic | BindingFlags.Static)
-                .SetValue(null, baglanti);
-            SQLConnectionClass.Baglanti();
+            Baglan(baglanti); // App.config yerine geçici veritabanı: gerçek veritabanına bağlanılmaz
 
             // Bilerek dar sütun: eski kurulumu taklit eder
             Calistir(baglanti, "CREATE TABLE KULLANICILAR (kul_kod NVARCHAR(20), kul_ad NVARCHAR(50), kul_pw NVARCHAR(50) NOT NULL)");
@@ -192,25 +213,50 @@ internal static class Testler
             Bekle(Giris.Dene("' OR '1'='1", "eskiSifre") == null, "SQL injection denemesi");
             Bekle(Giris.Dene("bos", "") == null, "boş şifreli kayıtla girilemiyor");
 
+            KilitTestleri();
+        });
+    }
+
+    // Geçici veritabanı + giriş şifresi hash'li "kuzey" kullanıcısı
+    private static void KuzeyliVeritabani(Action<string> is_)
+    {
+        GeciciVeritabani(baglanti =>
+        {
+            Calistir(baglanti, "CREATE TABLE KULLANICILAR (kul_kod NVARCHAR(20), kul_ad NVARCHAR(50), kul_pw NVARCHAR(200) NOT NULL)");
+            Calistir(baglanti, "INSERT INTO KULLANICILAR VALUES (N'kuzey', N'Kuzey', N'" + ParolaHash.Olustur("eskiSifre") + "')");
+            Baglan(baglanti);
+            is_(baglanti);
+        });
+    }
+
+    private const string SifreTablosu = "CREATE TABLE SIFRELER (sif_RECno INT IDENTITY(1,1), sif_site_adi NVARCHAR(10), sif_site_url NVARCHAR(100), "
+        + "sif_kul_adi_mail NVARCHAR(100), sif_kul_sifre NVARCHAR(100), sif_notlar NVARCHAR(200), sif_kayit_tarih DATETIME, sif_guncelleme_tarih DATETIME)";
+
+    private static void KayitGrubu()
+    {
+        KuzeyliVeritabani(baglanti =>
+        {
             KayitTestleri(baglanti);
             GizlilikTestleri();
-            saat += TimeSpan.FromSeconds(31); // yukarıdaki yanlış denemelerin bekletmesi dolsun
             SahiplikTestleri(baglanti);
+        });
+    }
+
+    private static void KasaGrubu()
+    {
+        KuzeyliVeritabani(baglanti =>
+        {
+            Calistir(baglanti, "INSERT INTO KULLANICILAR VALUES (N'ayse', N'Ayşe', N'" + ParolaHash.Olustur("aysePw") + "')");
+            Calistir(baglanti, SifreTablosu);
+            Calistir(baglanti, Betik03());
             KasaTestleri(baglanti);
             OturumTestleri(baglanti);
-            KilitTestleri();
-        }
-        finally
-        {
-            SqlConnection.ClearAllPools();
-            Calistir(sunucu, "ALTER DATABASE " + db + " SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE " + db);
-        }
+        });
     }
 
     private static void KayitTestleri(string baglanti)
     {
-        Calistir(baglanti, "CREATE TABLE SIFRELER (sif_RECno INT IDENTITY(1,1), sif_site_adi NVARCHAR(10), sif_site_url NVARCHAR(100), "
-            + "sif_kul_adi_mail NVARCHAR(100), sif_kul_sifre NVARCHAR(100), sif_notlar NVARCHAR(200), sif_kayit_tarih DATETIME, sif_guncelleme_tarih DATETIME)");
+        Calistir(baglanti, SifreTablosu);
         Calistir(baglanti, Betik03());
         Calistir(baglanti, Betik03());
         Bekle(true, "03 betiği iki kez çalışıyor");
@@ -548,8 +594,17 @@ internal static class Testler
         Bekle(!Gir("eskiSifre"), "29. saniyede hâlâ bekliyor");
         saat += TimeSpan.FromSeconds(1);
         Bekle(Gir("eskiSifre"), "30 sn sonra giriş açılıyor");
+    }
 
-        // Olmayan kullanıcı ile yanlış şifre benzer sürmeli
+    // Olmayan kullanıcı ile yanlış şifre benzer sürmeli
+    private static void ZamanlamaTestleri()
+    {
+        KuzeyliVeritabani(baglanti => SureleriOlc());
+    }
+
+    private static void SureleriOlc()
+    {
+        Gir("eskiSifre"); // ilk bağlantının süresi ölçüme karışmasın
         var olcer = System.Diagnostics.Stopwatch.StartNew();
         Gir("yanlis");
         long varOlan = olcer.ElapsedMilliseconds;
@@ -559,7 +614,6 @@ internal static class Testler
         Console.WriteLine("Yanlış şifre: " + varOlan + " ms, olmayan kullanıcı: " + olmayan + " ms");
         Bekle(olmayan > varOlan / 2 && olmayan < varOlan * 2, "olmayan kullanıcıda aynı maliyet");
         Bekle(!ParolaHash.Dogrula("yanlis", ParolaHash.SahteKayit) && ParolaHash.HashMi(ParolaHash.SahteKayit), "sahte kayıt eşleşmiyor");
-        Gir("eskiSifre");
     }
 
     private static void Baglan(string baglanti)
@@ -610,7 +664,7 @@ internal static class Testler
     {
         const string sunucu = @"Server=(localdb)\MSSQLLocalDB;Trusted_Connection=True;";
         string db = "DiplPaswKeys_Test_" + Guid.NewGuid().ToString("N");
-        Calistir(sunucu, "CREATE DATABASE " + db);
+        KilitliyseYineDene(() => Calistir(sunucu, "CREATE DATABASE " + db));
         try
         {
             is_(sunucu + "Database=" + db + ";Pooling=False;");
@@ -619,6 +673,23 @@ internal static class Testler
         {
             SqlConnection.ClearAllPools();
             Calistir(sunucu, "ALTER DATABASE " + db + " SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE " + db);
+        }
+    }
+
+    // Aynı anda çalışan gruplar CREATE DATABASE'de "model" kilidine takılabilir (hata 1807): biraz bekleyip yeniden dene.
+    private static void KilitliyseYineDene(Action is_)
+    {
+        for (int deneme = 1; ; deneme++)
+        {
+            try
+            {
+                is_();
+                return;
+            }
+            catch (SqlException ex) when (ex.Number == 1807 && deneme < 30)
+            {
+                System.Threading.Thread.Sleep(500);
+            }
         }
     }
 
