@@ -27,6 +27,7 @@ internal static class Testler
     private static readonly Dictionary<string, Action> gruplar = new Dictionary<string, Action>
     {
         { "temel", () => { HakkimdaTestleri(); MarkaTestleri(); AyarTestleri(); HashTestleri(); } },
+        { "baglanti", BaglantiTestleri },
         { "sema", () => { SahipAtamaTestleri(); SemaTestleri(); } },
         { "giris", GirisTestleri },
         { "kayit", KayitGrubu },
@@ -62,6 +63,34 @@ internal static class Testler
         }
         Console.WriteLine(gecen + " geçti, " + kalan + " kaldı");
         return kalan == 0 ? 0 : 1;
+    }
+
+    // Her çağrı bağlantısını kapatmalı: küçük bir havuzda, havuzdan çok çağrı yapılır.
+    // Açık kalan bağlantı havuzu doldurur ve Open() zaman aşımına düşer (InvalidOperationException).
+    private static void BaglantiTestleri()
+    {
+        GeciciVeritabani(baglanti =>
+        {
+            int basarili = 0, hata = 0;
+            try
+            {
+                Baglan(baglanti.Replace("Pooling=False;", "Max Pool Size=3;Connect Timeout=3;"));
+                for (int i = 0; i < 10; i++)
+                {
+                    SQLConnectionClass.Baglanti();
+                    if ((int)SQLConnectionClass.Command("SELECT @x", new SqlParameter("@x", i)) == i
+                        && (int)SQLConnectionClass.Table("SELECT @x", new SqlParameter("@x", i)).Rows[0][0] == i) basarili++;
+                    if (Firlatir<SqlException>(() => SQLConnectionClass.Command("SELECT * FROM yok"))) hata++;
+                    if (Firlatir<SqlException>(() => SQLConnectionClass.Table("SELECT * FROM yok"))) hata++;
+                }
+            }
+            catch (InvalidOperationException ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+            Bekle(basarili == 10, "havuzdan çok Command ve Table çağrısı takılmıyor");
+            Bekle(hata == 20, "SQL hatası çağırana fırlıyor, bağlantı yine kapanıyor");
+        });
     }
 
     // schema.sql sıfırdan kurulumda yetiyor mu: ilk kullanıcıyı ekle, gir, kayıt yaz.
