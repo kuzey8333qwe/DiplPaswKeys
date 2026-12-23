@@ -97,7 +97,7 @@
             // 
             // btn_temizle
             // 
-            this.btn_temizle.Location = new System.Drawing.Point(143, 406);
+            this.btn_temizle.Location = new System.Drawing.Point(143, 366);
             this.btn_temizle.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btn_temizle.Name = "btn_temizle";
             this.btn_temizle.Size = new System.Drawing.Size(73, 36);
@@ -119,7 +119,7 @@
             // 
             // btnKaydet
             // 
-            this.btnKaydet.Location = new System.Drawing.Point(143, 366);
+            this.btnKaydet.Location = new System.Drawing.Point(143, 325);
             this.btnKaydet.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnKaydet.Name = "btnKaydet";
             this.btnKaydet.Size = new System.Drawing.Size(73, 36);
@@ -130,7 +130,7 @@
             // 
             // btnSil
             // 
-            this.btnSil.Location = new System.Drawing.Point(143, 325);
+            this.btnSil.Location = new System.Drawing.Point(143, 406);
             this.btnSil.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnSil.Name = "btnSil";
             this.btnSil.Size = new System.Drawing.Size(73, 36);
@@ -213,7 +213,7 @@
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(23, 170);
+            this.label4.Location = new System.Drawing.Point(16, 170);
             this.label4.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(100, 13);

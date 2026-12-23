@@ -39,6 +39,7 @@ namespace DiplPaswKeys
             dataGridView1.AllowUserToAddRows = false;
             dataGridView1.AllowUserToDeleteRows = false;
             dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridView1.RowHeadersVisible = false; // boş sol sütun yer kaplayıp son sütunu kesiyordu
             dataGridView1.DataBindingComplete += (s, e) =>
             {
                 SutunGizle("sif_kul_sifre");
