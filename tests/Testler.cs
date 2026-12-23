@@ -32,6 +32,7 @@ internal static class Testler
         { "giris", GirisTestleri },
         { "kayit", KayitGrubu },
         { "kasa", KasaGrubu },
+        { "ekran", EkranGrubu },
         { "zamanlama", ZamanlamaTestleri },
     };
 
@@ -281,6 +282,60 @@ internal static class Testler
             KasaTestleri(baglanti);
             OturumTestleri(baglanti);
         });
+    }
+
+    private static void EkranGrubu()
+    {
+        KuzeyliVeritabani(baglanti =>
+        {
+            Calistir(baglanti, SifreTablosu);
+            Calistir(baglanti, Betik03());
+            Oturum("kuzey", "eskiSifre");
+            SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "banka", sif_kul_sifre = "abc", sif_notlar = "not" });
+            KayitEkraniTestleri(baglanti);
+        });
+    }
+
+    private static void Degistir(object nesne, string ad, object deger)
+    {
+        nesne.GetType().GetField(ad, BindingFlags.NonPublic | BindingFlags.Instance).SetValue(nesne, deger);
+    }
+
+    private static void KayitEkraniTestleri(string baglanti)
+    {
+        using (Anaform form = AnaformAc())
+        {
+            string uyari = null, hata = null;
+            Degistir(form, "Uyar", (Action<string>)(m => uyari = m));
+            Degistir(form, "HataKutusu", (Action<string>)(m => hata = m));
+            var no = Alan<TextBox>(form, "txtKayitNo");
+            var siteAdi = Alan<TextBox>(form, "txtSiteAdi");
+            var liste = Alan<DataGridView>(form, "dataGridView1");
+
+            Bekle(no.ReadOnly, "kayıt numarası elle değiştirilemiyor");
+
+            SatiraTikla(form, 0);
+            Cagir(form, "btn_yeni_Click", null, EventArgs.Empty);
+            string alanlar = siteAdi.Text;
+            foreach (string ad in new[] { "txtSiteUrl", "txtKullaniciAdiMail", "txtSifre", "txtNotlar" }) alanlar += Alan<TextBox>(form, ad).Text;
+            Bekle(no.Text == "0" && alanlar == "", "+ yeni kayıt için alanları temizliyor");
+
+            siteAdi.Text = "   ";
+            Cagir(form, "btnKaydet_Click", null, EventArgs.Empty);
+            Bekle(uyari == "Site adı boş olamaz." && (int)Deger(baglanti, "SELECT COUNT(*) FROM SIFRELER") == 1, "site adı boşken yeni kayıt yok");
+            SatiraTikla(form, 0);
+            siteAdi.Text = "";
+            Cagir(form, "btnKaydet_Click", null, EventArgs.Empty);
+            Bekle(Metin(baglanti, "SELECT sif_site_adi FROM SIFRELER") == "banka", "site adı boşken eski kayıt değişmiyor");
+
+            // Olmayan veritabanı: liste alınamaz
+            typeof(SQLConnectionClass).GetField("SQLConnectionString", BindingFlags.NonPublic | BindingFlags.Static)
+                .SetValue(null, @"Server=(localdb)\MSSQLLocalDB;Trusted_Connection=True;Pooling=False;Database=yok_" + Guid.NewGuid().ToString("N"));
+            bool coktu = Firlatir<TargetInvocationException>(() => Cagir(form, "Griddoldur"));
+            Bekle(!coktu && hata != null && hata.StartsWith("Liste alınamadı: "), "liste hatası mesajla gösteriliyor");
+            Bekle(liste.Rows.Count == 1, "eldeki liste duruyor");
+            Baglan(baglanti);
+        }
     }
 
     private static void KayitTestleri(string baglanti)

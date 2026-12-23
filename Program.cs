@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
+using System.Configuration;
 using System.Data.SqlClient;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace DiplPaswKeys
@@ -27,6 +25,11 @@ namespace DiplPaswKeys
                 MessageBox.Show("Veritabanına bağlanılamadı: " + ex.Message,
                     "Bağlantı hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;   // giriş ekranını açma, Main biter
+            }
+            catch (ConfigurationErrorsException ex)
+            {
+                MessageBox.Show(ex.Message, "Ayar hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
             Application.Run(new Login());

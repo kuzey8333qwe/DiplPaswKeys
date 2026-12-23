@@ -234,6 +234,7 @@
             this.txtKayitNo.Location = new System.Drawing.Point(118, 72);
             this.txtKayitNo.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.txtKayitNo.Name = "txtKayitNo";
+            this.txtKayitNo.ReadOnly = true;
             this.txtKayitNo.Size = new System.Drawing.Size(91, 20);
             this.txtKayitNo.TabIndex = 15;
             // 

@@ -12,6 +12,7 @@ namespace DiplPaswKeys
     {
         private readonly CheckBox chkSifreGoster = new CheckBox();
         private Action<string> Uyar = mesaj => MessageBox.Show(mesaj); // testte kutu açılmasın diye değiştirilir
+        private Action<string> HataKutusu = mesaj => MessageBox.Show(mesaj, "Veritabanı hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
         public Anaform()
         {
@@ -59,7 +60,14 @@ namespace DiplPaswKeys
         }
         private void Griddoldur()
         {
-            dataGridView1.DataSource = MYMODELS.SIFRELER.SIFRE_Listele(); // yalnız oturumdaki kullanıcının kayıtları
+            try
+            {
+                dataGridView1.DataSource = MYMODELS.SIFRELER.SIFRE_Listele(); // yalnız oturumdaki kullanıcının kayıtları
+            }
+            catch (SqlException ex)
+            {
+                HataGoster("Liste alınamadı", ex); // eldeki liste ekranda kalır
+            }
         }
         private void button1_Click(object sender, EventArgs e)
         {
@@ -83,6 +91,13 @@ namespace DiplPaswKeys
 
         private void btnKaydet_Click(object sender, EventArgs e)
         {
+            if (string.IsNullOrWhiteSpace(txtSiteAdi.Text))
+            {
+                Uyar("Site adı boş olamaz.");
+                txtSiteAdi.Focus();
+                return;
+            }
+
             MYMODELS.SIFRELER.SIFRE sıf = new MYMODELS.SIFRELER.SIFRE()
             {
                 sif_RECno = SeciliKayitNo(),
@@ -107,19 +122,19 @@ namespace DiplPaswKeys
 
             if (no == 0)
             {
-                MessageBox.Show("Güncellenecek kayıt bulunamadı.");
+                Uyar("Güncellenecek kayıt bulunamadı.");
             }
             else
             {
-                MessageBox.Show(sıf.sif_RECno == 0 ? "Kayıt başarılı" : "Güncelleme başarılı");
+                Uyar(sıf.sif_RECno == 0 ? "Kayıt başarılı" : "Güncelleme başarılı");
                 txtKayitNo.Text = no.ToString();
             }
             Griddoldur();
         }
 
-        private static void HataGoster(string baslik, SqlException ex)
+        private void HataGoster(string baslik, SqlException ex)
         {
-            MessageBox.Show(baslik + ": " + ex.Message, "Veritabanı hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            HataKutusu(baslik + ": " + ex.Message);
         }
 
         // Kutu boşsa ya da sayı değilse 0 döner: yani "seçili kayıt yok".
@@ -161,8 +176,7 @@ namespace DiplPaswKeys
 
         private void btn_yeni_Click(object sender, EventArgs e)
         {
-            btnKaydet.Enabled = true;
-            txtKayitNo.Text = "0";
+            temizle(); // eski kaydın alanları yeni kayda taşınmasın
         }
 
         private void dataGridView1_CellClick(object sender, DataGridViewCellEventArgs e)
