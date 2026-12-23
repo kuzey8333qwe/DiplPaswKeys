@@ -60,7 +60,6 @@
             this.txt_kullanici_adi.Name = "txt_kullanici_adi";
             this.txt_kullanici_adi.Size = new System.Drawing.Size(124, 30);
             this.txt_kullanici_adi.TabIndex = 1;
-            this.txt_kullanici_adi.TextChanged += new System.EventHandler(this.textBox1_TextChanged);
             // 
             // txt_şifre
             // 
@@ -131,8 +130,10 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AcceptButton = this.button1;
             this.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("$this.BackgroundImage")));
             this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.CancelButton = this.button2;
             this.ClientSize = new System.Drawing.Size(640, 360);
             this.Controls.Add(this.panel1);
             this.Controls.Add(this.button2);
@@ -147,8 +148,7 @@
             this.MinimizeBox = false;
             this.Name = "Login";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Login";
-            this.Load += new System.EventHandler(this.Login_Load);
+            this.Text = "Giriş";
             this.panel1.ResumeLayout(false);
             this.ResumeLayout(false);
             this.PerformLayout();

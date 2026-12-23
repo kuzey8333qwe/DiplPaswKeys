@@ -293,6 +293,7 @@ internal static class Testler
             Oturum("kuzey", "eskiSifre");
             SIFRELER.SIFRE_Kaydet(new SIFRELER.SIFRE { sif_site_adi = "banka", sif_kul_sifre = "abc", sif_notlar = "not" });
             KayitEkraniTestleri(baglanti);
+            GorunumTestleri();
         });
     }
 
@@ -336,6 +337,41 @@ internal static class Testler
             Bekle(liste.Rows.Count == 1, "eldeki liste duruyor");
             Baglan(baglanti);
         }
+    }
+
+    private static void GorunumTestleri()
+    {
+        using (var login = new Login())
+        {
+            Bekle(login.Text == Myglobals.Marka + " - Giriş", "giriş penceresi başlığı");
+            Bekle(login.AcceptButton == Alan<Button>(login, "button1") && login.CancelButton == Alan<Button>(login, "button2"), "Enter giriş, Esc kapat");
+        }
+        using (Anaform form = AnaformAc())
+        {
+            Bekle(form.Text == Myglobals.Marka + " - Şifre Kayıtları", "kayıt penceresi başlığı");
+
+            var liste = Alan<DataGridView>(form, "dataGridView1");
+            var basliklar = new List<string>();
+            foreach (DataGridViewColumn sutun in liste.Columns)
+                if (sutun.Visible) basliklar.Add(sutun.HeaderText);
+            Bekle(string.Join("|", basliklar) == "Kayıt No|Site Adı|Site URL|Kullanıcı Adı / Mail|Kayıt Tarihi|Güncelleme Tarihi", "sütun başlıkları");
+            Bekle(liste.SelectionMode == DataGridViewSelectionMode.FullRowSelect, "tam satır seçimi");
+
+            foreach (string ad in new[] { "button1", "button2", "button3", "button4" })
+                Bekle(typeof(Anaform).GetField(ad, BindingFlags.NonPublic | BindingFlags.Instance) == null, "gizli düğme yok: " + ad);
+
+            var sira = new List<string> { form.ActiveControl.Name };
+            for (int i = 0; i < 8; i++)
+            {
+                form.SelectNextControl(form.ActiveControl, true, true, true, true);
+                sira.Add(form.ActiveControl.Name);
+            }
+            Bekle(string.Join(" ", sira) == "txtSiteAdi txtSiteUrl txtKullaniciAdiMail txtSifre chkSifreGoster txtNotlar btnKaydet btn_temizle btnSil",
+                "Tab sırası: " + string.Join(" ", sira));
+        }
+        string kaynak = System.IO.File.ReadAllText("Anaform.cs") + System.IO.File.ReadAllText("Login.cs");
+        Bekle(System.Text.RegularExpressions.Regex.Matches(kaynak, "Programdan çıkılsın mı\\?").Count == 1 && !kaynak.Contains("giriş panelinden"),
+            "çıkış sorusu tek yerde");
     }
 
     private static void KayitTestleri(string baglanti)

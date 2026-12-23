@@ -1,10 +1,8 @@
 ﻿using System;
-using System.Data;
 using System.Data.SqlClient;
 using System.Security.Cryptography;
 using System.Drawing;
 using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace DiplPaswKeys
 {
@@ -17,6 +15,7 @@ namespace DiplPaswKeys
         public Anaform()
         {
             InitializeComponent();
+            Text = CLS.Myglobals.Marka + " - Şifre Kayıtları"; // çerçeve yok: görev çubuğunda görünür
             GizlilikAyarla();
         }
 
@@ -28,7 +27,7 @@ namespace DiplPaswKeys
             chkSifreGoster.Name = "chkSifreGoster";
             chkSifreGoster.Text = "Göster";
             chkSifreGoster.AutoSize = true;
-            chkSifreGoster.TabIndex = txtSifre.TabIndex;
+            chkSifreGoster.TabIndex = txtSifre.TabIndex + 1;
             chkSifreGoster.CheckedChanged += (s, e) => txtSifre.UseSystemPasswordChar = !chkSifreGoster.Checked;
             txtSifre.Parent.Controls.Add(chkSifreGoster);
             // Tasarım farklı ölçeklerde olabilir: konum txtSifre'ye göre hesaplanır (sağına, dikeyde ortalı).
@@ -39,17 +38,29 @@ namespace DiplPaswKeys
             dataGridView1.ReadOnly = true;
             dataGridView1.AllowUserToAddRows = false;
             dataGridView1.AllowUserToDeleteRows = false;
+            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridView1.DataBindingComplete += (s, e) =>
             {
                 SutunGizle("sif_kul_sifre");
                 SutunGizle("sif_notlar");
                 SutunGizle("sif_kul_kod");
+                SutunBasligi("sif_RECno", "Kayıt No");
+                SutunBasligi("sif_site_adi", "Site Adı");
+                SutunBasligi("sif_site_url", "Site URL");
+                SutunBasligi("sif_kul_adi_mail", "Kullanıcı Adı / Mail");
+                SutunBasligi("sif_kayit_tarih", "Kayıt Tarihi");
+                SutunBasligi("sif_guncelleme_tarih", "Güncelleme Tarihi");
             };
         }
 
         private void SutunGizle(string ad)
         {
             if (dataGridView1.Columns.Contains(ad)) dataGridView1.Columns[ad].Visible = false;
+        }
+
+        private void SutunBasligi(string ad, string baslik)
+        {
+            if (dataGridView1.Columns.Contains(ad)) dataGridView1.Columns[ad].HeaderText = baslik;
         }
 
         private void Anaform_Load(object sender, EventArgs e)
@@ -69,24 +80,9 @@ namespace DiplPaswKeys
                 HataGoster("Liste alınamadı", ex); // eldeki liste ekranda kalır
             }
         }
-        private void button1_Click(object sender, EventArgs e)
-        {
-
-        }
-
         private void Anaform_FormClosing(object sender, FormClosingEventArgs e)
         {
             Application.Exit();
-        }
-
-        private void hoşgeldinizToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void groupBox2_Enter(object sender, EventArgs e)
-        {
-
         }
 
         private void btnKaydet_Click(object sender, EventArgs e)
@@ -226,18 +222,9 @@ namespace DiplPaswKeys
             temizle();
         }
 
-        private void button4_Click(object sender, EventArgs e)
-        {
-            DialogResult result = MessageBox.Show("kullanıcı giriş panelinden çıkılsın mı", CLS.Myglobals.Marka, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (result == DialogResult.Yes)
-                Application.Exit();
-        }
-
         private void button5_Click(object sender, EventArgs e)
         {
-            DialogResult result = MessageBox.Show("kullanıcı giriş panelinden çıkılsın mı", CLS.Myglobals.Marka, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (result == DialogResult.Yes)
-                Application.Exit();
+            Login.CikisSor();
         }
         private void maviToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -257,11 +244,6 @@ namespace DiplPaswKeys
         private void hakkımdaToolStripMenuItem_Click(object sender, EventArgs e)
         {
             MessageBox.Show("Kuzey Ata Kılıç · Bilgisayar Programcılığı");
-        }
-
-        private void kolayErişimToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-
         }
     }
 }

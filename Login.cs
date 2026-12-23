@@ -1,13 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Data.SqlClient;
-using System.Drawing;
-using System.Linq;
 using System.Security.Cryptography;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace DiplPaswKeys
@@ -17,6 +10,7 @@ namespace DiplPaswKeys
         public Login()
         {
             InitializeComponent();
+            Text = CLS.Myglobals.Marka + " - Giriş";
         }
 
         private void button2_Click(object sender, EventArgs e)
@@ -81,21 +75,17 @@ namespace DiplPaswKeys
             return false;
         }
 
-        private void textBox1_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
         private void button3_Click(object sender, EventArgs e)
         {
-            DialogResult result = MessageBox.Show("kullanıcı giriş panelinden çıkılsın mı", CLS.Myglobals.Marka, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (result == DialogResult.Yes)
-                Application.Exit();
+            CikisSor();
         }
 
-        private void Login_Load(object sender, EventArgs e)
+        // İki ekranın kapatma düğmesi de buraya gelir.
+        internal static void CikisSor()
         {
-
+            DialogResult result = MessageBox.Show("Programdan çıkılsın mı?", CLS.Myglobals.Marka, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (result == DialogResult.Yes)
+                Application.Exit();
         }
     }
 }

@@ -33,7 +33,7 @@ Gerekenler: Windows, Visual Studio (.NET Framework 4.7.2) ve SQL Server Express.
 
    Şifre ilk girişe kadar düz metin durur, ilk girişte hash'e çevrilir. Komutu kaydetmeyin, hemen giriş yapın.
 3. SQL Server adınız `.\SQLEXPRESS` değilse yalnız `App.config`'deki bağlantı dizesini değiştirin.
-4. Projeyi Visual Studio'da açıp çalıştırın.
+4. Projeyi Visual Studio'da açıp çalıştırın. Giriş ekranında Enter giriş yapar, Esc kapatır; site adı boş olan kayıt kaydedilmez.
 
 Testler: `powershell -ExecutionPolicy Bypass -File tests\calistir.ps1` (SQL Server LocalDB ister, gerçek veritabanına dokunmaz; test grupları aynı anda çalışır).
 
